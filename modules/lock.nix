@@ -14,6 +14,18 @@
     ];
     text = ''
       wallpaper="$(cat ~/.wallpaper 2>/dev/null || echo ~/dot-ccin/Wallpapers/wallpaper.png)"
+      cache_dir="''${XDG_CACHE_HOME:-$HOME/.cache}/lock-screen"
+
+      # Hyprland: Ubuntu's /usr/bin/hyprlock (system PAM) blurs it itself (dotfiles/hypr/hyprlock.conf)
+      if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+        mkdir -p "$cache_dir"
+        stamp="$wallpaper $(stat -c %Y "$wallpaper" 2>/dev/null)"
+        if [ ! -f "$cache_dir/hyprlock.png" ] || [ "$(cat "$cache_dir/hyprlock.src" 2>/dev/null)" != "$stamp" ]; then
+          magick "$wallpaper" "$cache_dir/hyprlock.png" && printf '%s' "$stamp" > "$cache_dir/hyprlock.src"
+        fi
+        exec /usr/bin/hyprlock "$@"
+      fi
+
       size="$(xdpyinfo | awk '/dimensions:/ { print $2 }')"
       # Draw the lock panel on the external monitor if any (else the first one); the rest stays base.
       read -r mon mx my < <(xrandr --listmonitors | awk 'NR > 1 {
@@ -22,7 +34,6 @@
         if ($NF !~ /^(eDP|LVDS)/ && !ext) ext = m
       } END { print (ext ? ext : first) }') || true
       mon="''${mon:-$size}" mx="''${mx:-0}" my="''${my:-0}"
-      cache_dir="''${XDG_CACHE_HOME:-$HOME/.cache}/lock-screen"
       image="$cache_dir/$(printf '%s' "$wallpaper $(stat -c %Y "$wallpaper" 2>/dev/null) $size $mon $mx $my" | md5sum | cut -c1-12).png"
 
       if [ ! -f "$image" ]; then

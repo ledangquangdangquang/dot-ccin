@@ -5,14 +5,33 @@
 }: let
   findWallpapers = "find \"$HOME/dot-ccin/Wallpapers\" -maxdepth 1 -type f \\( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.bmp' \\)";
 
+  # wallpaper-set FILE: feh on X11, swaybg on Hyprland
+  wallpaperSet = pkgs.writeShellApplication {
+    name = "wallpaper-set";
+    runtimeInputs = with pkgs; [coreutils feh procps swaybg util-linux];
+    text = ''
+      if [ -z "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+        exec feh --bg-fill --no-fehbg "$1"
+      fi
+      [ -r "$1" ] || exit 1
+      mapfile -t old < <(pgrep -x swaybg || true)
+      setsid -f swaybg -m fill -i "$1" >/dev/null 2>&1
+      # kill the old one after the new one draws: no flash of the bare background
+      if [ "''${#old[@]}" -gt 0 ]; then
+        sleep 0.3
+        kill "''${old[@]}" || true
+      fi
+    '';
+  };
+
   # Random wallpaper every 5 minutes; toggled from wallpaper-menu
   wallpaperSlideshow = pkgs.writeShellApplication {
     name = "wallpaper-slideshow";
-    runtimeInputs = with pkgs; [coreutils findutils feh];
+    runtimeInputs = with pkgs; [coreutils findutils] ++ [wallpaperSet];
     text = ''
       while true; do
         file="$(${findWallpapers} | shuf -n1)"
-        feh --bg-fill --no-fehbg "$file" && printf '%s\n' "$file" > "$HOME/.wallpaper"
+        wallpaper-set "$file" && printf '%s\n' "$file" > "$HOME/.wallpaper"
         sleep 300
       done
     '';
@@ -22,10 +41,10 @@
     name = "wallpaper-menu";
     runtimeInputs = with pkgs; [
       coreutils
-      feh
       libnotify
       menu
       procps
+      wallpaperSet
       wallpaperSlideshow
     ];
     text = ''
@@ -62,11 +81,11 @@
       pkill -f wallpaper-slideshow || true
       rm -f "$slideshow_flag"
 
-      feh --bg-fill --no-fehbg "$file" || exit 1
+      wallpaper-set "$file" || exit 1
       printf '%s\n' "$file" > "$state_file"
       notify-send --app-name="Wallpaper" --expire-time=2000 "Wallpaper set" "$(basename "$file")"
     '';
   };
 in {
-  home.packages = [wallpaperMenu wallpaperSlideshow];
+  home.packages = [wallpaperMenu wallpaperSet wallpaperSlideshow];
 }

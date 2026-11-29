@@ -35,7 +35,10 @@
       is_paused() { ipc '{ "command": ["get_property", "pause"] }' | grep -q '"data":true'; }
       # Matches `signal = 8` on the bar's lofi block: redraw now instead of on the next poll.
       # Nix wraps the binary, so the process name is .i3status-rs-wrapped; match the path.
-      refresh() { pkill -RTMIN+8 -f '/bin/i3status-rs( |$)' 2>/dev/null || true; }
+      refresh() {
+        pkill -RTMIN+8 -f '/bin/i3status-rs( |$)' 2>/dev/null || true
+        pkill -RTMIN+8 waybar 2>/dev/null || true
+      }
       start() {
         pkill -KILL -f "$marker" 2>/dev/null || true
         rm -f "$sock"

@@ -1,4 +1,5 @@
 i3 — Mod is the Super/Windows key
+Hyprland session: same keys; Mod+Tab cycles windows, Mod+o/u pick where the next window opens
 ────────────────────────────────────────────────────────────
 Mod + i                 Show this shortcut list
 Mod + Return            Open Alacritty terminal

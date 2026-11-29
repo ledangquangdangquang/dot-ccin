@@ -1,0 +1,57 @@
+/* Catppuccin Mocha, matches the i3 bar */
+* {
+  /* pixel font: only 11px/22px land on its grid (pt sizes blur) */
+  font-family: "DepartureMono Nerd Font";
+  font-size: 18px;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+}
+
+window#waybar {
+  background: #11111b;
+  color: #cdd6f4;
+}
+
+#workspaces button {
+  min-width: 20px;
+  padding: 0 4px;
+  color: #7f849c;
+  background: #11111b;
+}
+
+#workspaces button.active {
+  color: #11111b;
+  background: #cba6f7;
+}
+
+#workspaces button.urgent {
+  color: #11111b;
+  background: #f38ba8;
+}
+
+#custom-pomodoro,
+#custom-lofi,
+#custom-sys,
+#network,
+#custom-bt,
+#custom-vol,
+#battery,
+#clock,
+#tray {
+  padding: 0 8px;
+  background: #313244;
+  margin-left: 2px;
+}
+
+#battery.warning {
+  color: #f9e2af;
+}
+
+#battery.critical {
+  color: #f38ba8;
+}
+
+#tray {
+  padding-right: 10px;
+}
