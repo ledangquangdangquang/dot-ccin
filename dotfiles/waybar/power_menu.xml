@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Dropdown for custom/power (modules/custom.jsonc); actions run power-menu ACTION -->
+<interface>
+  <object class="GtkMenu" id="menu">
+    <!-- waybar opens the menu at the pointer, over the bar: shift it below the bar -->
+    <property name="rect-anchor-dy">20</property>
+    <child><object class="GtkMenuItem" id="lock"><property name="label">󰌾  Lock</property></object></child>
+    <child><object class="GtkMenuItem" id="suspend"><property name="label">󰒲  Suspend</property></object></child>
+    <child><object class="GtkSeparatorMenuItem" id="sep"/></child>
+    <child><object class="GtkMenuItem" id="logout"><property name="label">󰍃  Logout</property></object></child>
+    <child><object class="GtkMenuItem" id="reboot"><property name="label">󰜉  Reboot</property></object></child>
+    <child><object class="GtkMenuItem" id="shutdown"><property name="label">󰐥  Shutdown</property></object></child>
+  </object>
+</interface>

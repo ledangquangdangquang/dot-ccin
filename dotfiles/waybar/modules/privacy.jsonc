@@ -1,0 +1,12 @@
+{
+	// Lights up while the screen is shared or the mic is recording
+	"privacy": {
+		"icon-size": 14,
+		"icon-spacing": 6,
+		"transition-duration": 250,
+		"modules": [
+			{ "type": "screenshare", "tooltip": true },
+			{ "type": "audio-in", "tooltip": true }
+		]
+	}
+}

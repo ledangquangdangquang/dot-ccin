@@ -1,7 +1,22 @@
 // Our modules: workspaces, launcher/power wired to this repo's commands, VRAM, pomodoro, lofi (signal 8)
 {
 	"hyprland/workspaces": {
-		"format": "{name}",
+		// workspace name + one icon per open app
+		"format": "{name}<span size='small' rise='1pt'> {windows}</span>",
+		"format-window-separator": " ",
+		"window-rewrite-default": "󰖯",
+		"window-rewrite": {
+			"class<Alacritty|kitty|foot>": "󰆍",
+			"class<.*[Ff]irefox.*|helium|.*[Cc]hrom.*>": "󰈹",
+			"class<[Tt]hunar|.*[Nn]autilus|yazi-popup>": "󰉋",
+			"class<.*[Zz]athura|.*[Ee]vince.*>": "󰈦",
+			"class<.*[Dd]iscord.*|vesktop>": "󰙯",
+			"class<.*[Zz]alo.*|.*[Tt]elegram.*>": "󰭹",
+			"class<[Cc]ode|.*[Cc]odium.*>": "󰨞",
+			"class<mpv|vlc|lofi-player>": "󰕧",
+			"class<.*qbittorrent|.*[Ll]ocal[Ss]end.*>": "󰇚",
+			"class<.*satty|.*[Gg]imp.*>": "󰋩"
+		},
 		"sort-by-number": true,
 		"on-scroll-up": "hyprctl dispatch workspace e+1",
 		"on-scroll-down": "hyprctl dispatch workspace e-1"
@@ -11,14 +26,33 @@
 		"on-click": "menu-launcher",
 		"tooltip-format": "App launcher"
 	},
-	"custom/distro": {
-		"format": "󰕈",
-		"tooltip": false
+	// CPU stays visible; hover slides out temperature, RAM and GPU to its left
+	"group/hardware": {
+		"modules": [
+			"cpu",
+			"temperature",
+			"memory",
+			"custom/gpu"
+		],
+		"orientation": "horizontal",
+		"drawer": {
+			"transition-duration": 300,
+			"transition-left-to-right": false
+		}
 	},
 	"custom/power": {
 		"format": "󰤄",
-		"on-click": "power-menu",
-		"tooltip-format": "Power Menu"
+		"menu": "on-click",
+		"menu-file": "~/.config/waybar/power_menu.xml",
+		"menu-actions": {
+			"lock": "power-menu lock",
+			"suspend": "power-menu suspend",
+			"logout": "power-menu logout",
+			"reboot": "power-menu reboot",
+			"shutdown": "power-menu shutdown"
+		},
+		"on-click-right": "power-menu",
+		"tooltip-format": "Power (right click: rofi menu)"
 	},
 	"custom/gpu": {
 		"exec": "nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader,nounits | awk -F', ' '{printf \"%d\", $1*100/$2}'",
