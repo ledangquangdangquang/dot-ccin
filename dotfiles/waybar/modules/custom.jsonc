@@ -41,7 +41,7 @@
 		}
 	},
 	"custom/power": {
-		"format": "󰤄",
+		"format": "󰐥",
 		"menu": "on-click",
 		"menu-file": "~/.config/waybar/power_menu.xml",
 		"menu-actions": {
