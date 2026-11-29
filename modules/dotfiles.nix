@@ -42,5 +42,6 @@ in {
       "nvim".source = createSymlink "${dotfiles}/nvim";
       # Same reason: new tab page assets (fonts) are added over time.
       "newtab".source = createSymlink "${dotfiles}/newtab";
+      "swayosd".source = createSymlink "${dotfiles}/swayosd";
     };
 }

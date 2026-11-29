@@ -116,23 +116,32 @@
       libnotify
       procps
       pulseaudio
+      swayosd
       util-linux
       xset
     ];
     text = ''
+      # $5: text instead of "N%" (e.g. Muted)
       notify_level() {
         local tag="$1"
         local icon="$2"
         local title="$3"
         local value="$4"
+        local text="''${5:-$4%}"
 
+        # Hyprland: swayosd bar (exec-once swayosd-server); falls back to dunst when it isn't running
+        if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && pgrep -f swayosd-server >/dev/null &&
+          swayosd-client --custom-icon "$icon" --custom-progress-text "$text" \
+            --custom-progress "$(awk -v v="$value" 'BEGIN { if (v > 100) v = 100; printf "%.2f", v / 100 }')" 2>/dev/null; then
+          return 0
+        fi
         notify-send \
           --app-name="System" \
           --expire-time=1500 \
           --icon="$icon" \
           --hint="string:x-canonical-private-synchronous:$tag" \
           --hint="int:value:$value" \
-          "$title" "$value%"
+          "$title" "$text"
       }
 
       # icon follows the actual level, not the key pressed
@@ -187,9 +196,7 @@
         volume-mute)
           pactl set-sink-mute @DEFAULT_SINK@ toggle
           if [[ "$(pactl get-sink-mute @DEFAULT_SINK@)" == *yes ]]; then
-            notify-send --app-name="System" --expire-time=1500 \
-              --hint="string:x-canonical-private-synchronous:volume" \
-              --icon=audio-volume-muted-symbolic "Volume" "Muted"
+            notify_level volume audio-volume-muted-symbolic "Volume" 0 Muted
             pkill -RTMIN+1 i3status-rs || true
             pkill -RTMIN+1 waybar || true
           else

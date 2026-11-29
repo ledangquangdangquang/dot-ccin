@@ -6,6 +6,8 @@
     wl-clipboard # wl-copy/wl-paste for nvim/tmux under Wayland
     kanshi # Hyprland monitor profiles (hostMain.kanshi)
     hyprsunset # Hyprland night light (system-control night-light)
+    swayosd # Hyprland volume/brightness OSD (dotfiles/swayosd)
+    hyprpicker # Hyprland color picker (Mod+Shift+c)
     nerd-fonts.fira-code
     fum
     fzf
