@@ -40,6 +40,10 @@
           hyprctl keyword decoration:screen_shader ${hyprShader} >/dev/null
           msg="Grayscale on"
         fi
+        # hardware cursor plane skips screen_shader/CTM: software cursor while grayscale or night light is on
+        r="''${XDG_RUNTIME_DIR:-/tmp}"
+        if [ -e "$r/grayscale" ] || [ -e "$r/night-light" ]; then sw=1; else sw=0; fi
+        hyprctl keyword cursor:no_hardware_cursors "$sw" >/dev/null
         exec notify-send -a Grayscale -t 1500 -h string:x-dunst-stack-tag:grayscale "$msg"
       fi
       args=(--config "$HOME/.config/picom/picom.conf")

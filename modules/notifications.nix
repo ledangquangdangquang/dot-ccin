@@ -234,6 +234,10 @@
               hyprctl hyprsunset temperature 4000 >/dev/null
               set -- "On · 4000K" weather-clear-night-symbolic
             fi
+            # hardware cursor plane skips screen_shader/CTM: software cursor while grayscale or night light is on
+            r="''${XDG_RUNTIME_DIR:-/tmp}"
+            if [ -e "$r/grayscale" ] || [ -e "$r/night-light" ]; then sw=1; else sw=0; fi
+            hyprctl keyword cursor:no_hardware_cursors "$sw" >/dev/null
             exec notify-send --app-name="System" --expire-time=1500 \
               --hint="string:x-canonical-private-synchronous:night-light" \
               --icon="$2" "Night Light" "$1"
