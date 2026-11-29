@@ -8,6 +8,7 @@
     coreutils
     feh
     gawk
+    jq
     xrandr
   ];
 
@@ -23,6 +24,10 @@
     runtimeInputs = baseInputs;
     name = "display-outputs";
     text = ''
+      if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+        hyprctl monitors all -j | jq -r '.[].name'
+        exit 0
+      fi
       xrandr --query | awk '/ connected /{print $1}'
     '';
   };
@@ -33,6 +38,10 @@
     name = "display-set-primary";
     text = ''
       primary="$1"
+      # Hyprland has no primary output: just focus it
+      if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+        exec hyprctl dispatch focusmonitor "$primary" >/dev/null
+      fi
       xrandr --output "$primary" --primary
       ${applyWallpaper}
     '';
@@ -45,6 +54,12 @@
     text = ''
       mapfile -t outputs < <(display-outputs)
       primary="''${outputs[0]}"
+      if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+        for out in "''${outputs[@]}"; do
+          hyprctl keyword monitor "$out,preferred,auto,1" >/dev/null
+        done
+        exit 0
+      fi
       for out in "''${outputs[@]}"; do
         if [[ "$out" == "$primary" ]]; then
           xrandr --output "$out" --primary --auto --pos 0x0
@@ -63,6 +78,13 @@
     text = ''
       mapfile -t outputs < <(display-outputs)
       primary="''${outputs[0]}"
+      if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+        hyprctl keyword monitor "$primary,preferred,auto,1" >/dev/null
+        for out in "''${outputs[@]:1}"; do
+          hyprctl keyword monitor "$out,preferred,auto,1,mirror,$primary" >/dev/null
+        done
+        exit 0
+      fi
       mode="$(xrandr --query | awk -v out="$primary" '$0 ~ "^" out " connected" {getline; print $1; exit}')"
       xrandr --output "$primary" --mode "$mode" --pos 0x0
       for out in "''${outputs[@]:1}"; do
@@ -79,6 +101,13 @@
     text = ''
       target="$1"
       mapfile -t outputs < <(display-outputs)
+      if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+        hyprctl keyword monitor "$target,preferred,auto,1" >/dev/null
+        for out in "''${outputs[@]}"; do
+          [[ "$out" == "$target" ]] || hyprctl keyword monitor "$out,disable" >/dev/null
+        done
+        exit 0
+      fi
       for out in "''${outputs[@]}"; do
         if [[ "$out" == "$target" ]]; then
           xrandr --output "$out" --primary --auto
@@ -141,7 +170,13 @@
     text = ''
       class="$1"
       shift
-      # i3-msg comes from the externally installed i3
+      # hyprctl/i3-msg come from the externally installed Hyprland/i3
+      if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+        if hyprctl clients -j | jq -e --arg c "$class" 'any(.[]; .class == $c)' >/dev/null; then
+          exec hyprctl dispatch closewindow "class:^$class\$" >/dev/null
+        fi
+        exec "$@"
+      fi
       if i3-msg -t get_tree | jq -e --arg c "$class" 'any(.. | .window_properties?.class? // empty; . == $c)' >/dev/null; then
         exec i3-msg "[class=\"^$class\$\"] kill" >/dev/null
       fi
@@ -185,4 +220,6 @@ in {
   xdg.configFile."i3/host.conf".text = ''
     exec --no-startup-id xrandr | grep -q '^${hostMain.xrandrOutput} connected' && xrandr ${hostMain.xrandrLayout}
   '';
+  # Sourced by dotfiles/hypr/hyprland.conf; Wayland names outputs differently (HDMI-A-1)
+  xdg.configFile."hypr/host.conf".text = hostMain.hyprHost;
 }

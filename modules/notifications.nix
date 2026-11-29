@@ -1,4 +1,17 @@
 {pkgs, ...}: let
+  # 4000K white point (Tanner Helland approximation), applied by Hyprland to the whole screen
+  nightShader = pkgs.writeText "night-light.frag" ''
+    #version 300 es
+    precision highp float;
+    in vec2 v_texcoord;
+    uniform sampler2D tex;
+    out vec4 fragColor;
+
+    void main() {
+      vec4 c = texture(tex, v_texcoord);
+      fragColor = vec4(c.rgb * vec3(1.0, 0.808, 0.651), c.a);
+    }
+  '';
   notification-sound = pkgs.writeShellApplication {
     name = "notification-sound";
     runtimeInputs = with pkgs; [
@@ -112,9 +125,11 @@
       dunst
       gammastep
       gawk
+      jq
       libnotify
       procps
       pulseaudio
+      util-linux
       xset
     ];
     text = ''
@@ -147,8 +162,9 @@
           icon=audio-volume-high-symbolic
         fi
         notify_level volume "$icon" "Volume" "$value"
-        # i3status-rust volume block refreshes on SIGRTMIN+1
+        # i3status-rust/waybar volume block refreshes on SIGRTMIN+1
         pkill -RTMIN+1 i3status-rs || true
+        pkill -RTMIN+1 waybar || true
       }
 
       # $1: brightnessctl value (laptop panel), rest: ddcutil value (external monitor via DDC/CI)
@@ -188,13 +204,19 @@
               --hint="string:x-canonical-private-synchronous:volume" \
               --icon=audio-volume-muted-symbolic "Volume" "Muted"
             pkill -RTMIN+1 i3status-rs || true
+            pkill -RTMIN+1 waybar || true
           else
             notify_volume
           fi
           ;;
         caps-lock)
           # read the real LED state; a toggled state file drifts when a press is missed
-          if xset q | grep -q 'Caps Lock: *on'; then
+          if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+            caps="$(hyprctl devices -j | jq 'any(.keyboards[]; .main and .capsLock)')"
+          else
+            xset q | grep -q 'Caps Lock: *on' && caps=true || caps=false
+          fi
+          if [[ "$caps" == true ]]; then
             state="On"
             icon="changes-allow-symbolic"
           else
@@ -207,6 +229,22 @@
           ;;
         night-light)
           state_file="''${XDG_RUNTIME_DIR:-/tmp}/night-light"
+          # Hyprland gives the NVIDIA output no gamma control (gammastep hangs): tint with a screen shader.
+          # shortcut: shares decoration:screen_shader with grayscale-toggle, last one wins
+          if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+            if [[ -e "$state_file" ]]; then
+              rm -f "$state_file"
+              hyprctl keyword decoration:screen_shader "[[EMPTY]]" >/dev/null
+              set -- "Off · 6500K" weather-clear-symbolic
+            else
+              touch "$state_file"
+              hyprctl keyword decoration:screen_shader ${nightShader} >/dev/null
+              set -- "On · 4000K" weather-clear-night-symbolic
+            fi
+            exec notify-send --app-name="System" --expire-time=1500 \
+              --hint="string:x-canonical-private-synchronous:night-light" \
+              --icon="$2" "Night Light" "$1"
+          fi
           if [[ -e "$state_file" ]]; then
             rm -f "$state_file"
             gammastep -x

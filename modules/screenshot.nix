@@ -4,8 +4,11 @@
     runtimeInputs = with pkgs; [
       coreutils
       libnotify
+      grim
       maim
       satty
+      slurp
+      wl-clipboard
       xclip
       (tesseract.override {enableLanguages = ["eng" "vie"];})
     ];
@@ -20,15 +23,34 @@
 
       mkdir -p "$screenshot_dir"
 
+      # grab [-s]: PNG on stdout (-s = pick a region); clip: stdin to clipboard
+      if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+        grab() {
+          sleep "$delay"
+          if [ "''${1:-}" = -s ]; then
+            region="$(slurp)" || exit 0
+            grim -g "$region" -
+          else
+            grim -
+          fi
+        }
+        copy_cmd="wl-copy --type image/png"
+        clip() { wl-copy "$@"; }
+      else
+        grab() { maim -d "$delay" "$@"; }
+        copy_cmd="xclip -selection clipboard -t image/png"
+        clip() { xclip -selection clipboard "$@"; }
+      fi
+
       case "$mode" in
         region)
-          maim -d "$delay" -s | satty --filename - --fullscreen --output-filename "$screenshot_file" --copy-command "xclip -selection clipboard -t image/png"
+          grab -s | satty --filename - --fullscreen --output-filename "$screenshot_file" --copy-command "$copy_cmd"
           ;;
         full)
-          maim -d "$delay" | satty --filename - --fullscreen --output-filename "$screenshot_file" --copy-command "xclip -selection clipboard -t image/png"
+          grab | satty --filename - --fullscreen --output-filename "$screenshot_file" --copy-command "$copy_cmd"
           ;;
         copy)
-          maim -d "$delay" -s | xclip -selection clipboard -t image/png
+          grab -s | clip -t image/png
           notify-send \
             --app-name="Screenshot" \
             --expire-time=2500 \
@@ -36,12 +58,12 @@
             "The selected region is in the clipboard"
           ;;
         ocr)
-          text="$(maim -d "$delay" -s | tesseract -l vie+eng stdin stdout 2>/dev/null)"
+          text="$(grab -s | tesseract -l vie+eng stdin stdout 2>/dev/null)"
           if [ -z "''${text//[[:space:]]/}" ]; then
             notify-send --app-name="Screenshot" --expire-time=2500 "OCR" "No text found"
             exit 1
           fi
-          printf '%s' "$text" | xclip -selection clipboard
+          printf '%s' "$text" | clip
           notify-send --app-name="Screenshot" --expire-time=4000 "OCR copied" "$(printf '%s' "$text" | head -c 200)"
           ;;
         *)

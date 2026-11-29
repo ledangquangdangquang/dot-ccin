@@ -30,13 +30,13 @@
 
       case "$action" in
         lock)
-          xset s activate
+          loginctl lock-session
           ;;
         suspend)
           systemctl suspend
           ;;
         logout)
-          confirm "Logout" && { SOUND_NAME=service-logout notification-sound || true; i3-msg exit; }
+          confirm "Logout" && { SOUND_NAME=service-logout notification-sound || true; if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then hyprctl dispatch exit; else i3-msg exit; fi; }
           ;;
         reboot)
           confirm "Reboot" && systemctl reboot
@@ -54,11 +54,21 @@
       gawk
       libnotify
       menu
+      procps
+      util-linux
       xset
     ];
     text = ''
       ppctl=/usr/bin/powerprofilesctl
-      timeout="$(xset q | awk '/timeout:/ { print $2 }')"
+      # Hyprland: hypridle running = lock after 1 hour; X11: xset screensaver timeout
+      hypr=0
+      if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+        hypr=1
+        timeout=0
+        if pgrep -x hypridle >/dev/null; then timeout=3600; fi
+      else
+        timeout="$(xset q | awk '/timeout:/ { print $2 }')"
+      fi
       profile="$($ppctl get 2>/dev/null || echo balanced)"
       mark() { [[ "$1" == "$2" ]] && printf ' ✓' || true; }
       [[ "$timeout" == 0 ]] && nosleep=on || nosleep=off
@@ -75,10 +85,10 @@
       case "$action" in
         nosleep)
           if [[ "$nosleep" == on ]]; then
-            xset s 3600 3600
+            if [[ "$hypr" == 1 ]]; then setsid -f hypridle >/dev/null 2>&1; else xset s 3600 3600; fi
             notify-send -a Battery -t 1500 -h string:x-dunst-stack-tag:battery-mode "No sleep off" "Lock after 1 hour"
           else
-            xset s off
+            if [[ "$hypr" == 1 ]]; then pkill -x hypridle || true; else xset s off; fi
             notify-send -a Battery -t 1500 -h string:x-dunst-stack-tag:battery-mode "No sleep on" "Screen won't lock"
           fi
           ;;

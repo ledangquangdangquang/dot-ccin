@@ -31,6 +31,8 @@ set $mod Mod4
 # Startup applications
 # D-Bus-activated apps (Thunar via FileManager1) otherwise lack ~/.nix-profile/bin, so archive actions can't find xarchiver
 exec --no-startup-id dbus-update-activation-environment --systemd PATH
+# The systemd user manager outlives logout: drop a previous Hyprland session's env (scripts branch on it)
+exec --no-startup-id systemctl --user unset-environment WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE HYPRLAND_CMD
 exec --no-startup-id fcitx5 -d
 exec --no-startup-id alacritty
 exec --no-startup-id picom --config ~/.config/picom/picom.conf

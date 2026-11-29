@@ -10,9 +10,14 @@
       cliphist
       coreutils
       gnugrep
+      wl-clipboard
       xclip
     ];
     text = ''
+      # Wayland pushes every change (text and images) to cliphist, no polling
+      if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+        exec wl-paste --watch cliphist store
+      fi
       # Binary data goes through a file: bash variables drop NUL bytes and corrupt images
       tmp="$(mktemp -d)"
       trap 'rm -rf "$tmp"' EXIT
@@ -45,7 +50,7 @@
     cargoLock.lockFile = ./Cargo.lock;
     nativeBuildInputs = [pkgs.makeWrapper];
     postInstall = ''
-      wrapProgram $out/bin/clipboard-history --prefix PATH : ${lib.makeBinPath [pkgs.cliphist pkgs.xclip]}
+      wrapProgram $out/bin/clipboard-history --prefix PATH : ${lib.makeBinPath [pkgs.cliphist pkgs.wl-clipboard pkgs.xclip]}
     '';
   };
 

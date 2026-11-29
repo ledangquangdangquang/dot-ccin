@@ -5,6 +5,8 @@
     "rofi"
     "zathura"
     "i3"
+    "hypr"
+    "waybar"
     "i3status-rust"
     "fcitx5"
     "weathr"

@@ -63,12 +63,21 @@ fn cliphist(arg: &str, line: &str) -> Vec<u8> {
 
 fn copy(e: &Entry) -> io::Result<()> {
     let data = cliphist("decode", &e.line);
-    let mut cmd = Command::new("xclip");
-    cmd.args(["-selection", "clipboard"]);
-    if let Some(fmt) = &e.image {
-        cmd.args(["-t", &format!("image/{fmt}")]);
-    }
-    // Own process group: xclip stays alive to serve the clipboard after this window closes
+    let mut cmd = if std::env::var_os("HYPRLAND_INSTANCE_SIGNATURE").is_some() {
+        let mut c = Command::new("wl-copy");
+        if let Some(fmt) = &e.image {
+            c.args(["--type", &format!("image/{fmt}")]);
+        }
+        c
+    } else {
+        let mut c = Command::new("xclip");
+        c.args(["-selection", "clipboard"]);
+        if let Some(fmt) = &e.image {
+            c.args(["-t", &format!("image/{fmt}")]);
+        }
+        c
+    };
+    // Own process group: xclip/wl-copy stays alive to serve the clipboard after this window closes
     let mut child = cmd.stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null()).process_group(0).spawn()?;
     child.stdin.take().map(|mut s| s.write_all(&data)).transpose()?;
     child.wait()?;

@@ -25,6 +25,8 @@
       # Applied only while xrandrOutput is connected, so the only screen never gets turned off
       xrandrOutput = "HDMI-1-0";
       xrandrLayout = "--output eDP-1 --off --output HDMI-1-0 --auto";
+      # Hyprland twin (~/.config/hypr/host.conf): Wayland names the HDMI port HDMI-A-1
+      hyprHost = "exec = hyprctl monitors | grep -q '^Monitor HDMI' && hyprctl keyword monitor eDP-1,disable";
       gitName = "ledangquangdangquang";
       gitEmail = "quang.ld224113@sis.hust.edu.vn";
     };

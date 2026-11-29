@@ -33,7 +33,11 @@
       [[ "$name" == *.md ]] || name="$name.md"
       printf '%s\n' "$dir/$name" > "$state"
       # direct launch, not popup-toggle: the old window may still exist while it is being killed
-      i3-msg -q '[class="^sticky-note$"] kill' || true
+      if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+        hyprctl dispatch closewindow 'class:^sticky-note$' >/dev/null || true
+      else
+        i3-msg -q '[class="^sticky-note$"] kill' || true
+      fi
       setsid -f "''${cmd[@]}" "$dir/$name" >/dev/null 2>&1
     '';
   };
