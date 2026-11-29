@@ -1,0 +1,20 @@
+{
+	"battery": {
+		"format": "{icon} {capacity}%",
+		"format-icons": [
+			"󰂎", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"
+		],
+		"format-charging": "󰉁 {capacity}%",
+		"states": {
+			"warning": 20,
+			"critical": 10
+		},
+		"min-length": 8,
+		"max-length": 8,
+		"tooltip-format": "Battery Discharging: {time}",
+		"tooltip-format-charging": "Battery Charging: {time}",
+		"tooltip-format-full": "Battery Full",
+		"format-time": "{H}h {M}m",
+		"on-click": "battery-menu"
+	}
+}

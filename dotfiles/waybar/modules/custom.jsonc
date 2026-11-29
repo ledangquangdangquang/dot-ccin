@@ -1,0 +1,47 @@
+// Our modules: workspaces, launcher/power wired to this repo's commands, VRAM, pomodoro, lofi (signal 8)
+{
+	"hyprland/workspaces": {
+		"format": "{name}",
+		"sort-by-number": true,
+		"on-scroll-up": "hyprctl dispatch workspace e+1",
+		"on-scroll-down": "hyprctl dispatch workspace e-1"
+	},
+	"custom/user": {
+		"format": "󰌽",
+		"on-click": "menu-launcher",
+		"tooltip-format": "App launcher"
+	},
+	"custom/distro": {
+		"format": "󰕈",
+		"tooltip": false
+	},
+	"custom/power": {
+		"format": "󰤄",
+		"on-click": "power-menu",
+		"tooltip-format": "Power Menu"
+	},
+	"custom/gpu": {
+		"exec": "nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader,nounits | awk -F', ' '{printf \"%d\", $1*100/$2}'",
+		"format": "󰢮 {}%",
+		"interval": 10,
+		"min-length": 8,
+		"max-length": 8,
+		"tooltip-format": "VRAM used",
+		"on-click": "float-term htop htop"
+	},
+	"custom/pomodoro": {
+		"exec": "touch -a ~/.cache/pomodoro-tasks; pomodoro-task show",
+		"interval": 1,
+		"on-click": "float-term pomodoro-task pomodoro-task",
+		"on-click-middle": "pomodoro-task timer",
+		"on-click-right": "pomodoro-task done"
+	},
+	"custom/lofi": {
+		"exec": "lofi status",
+		"interval": 5,
+		"signal": 8,
+		"on-click": "lofi click",
+		"on-click-middle": "float-term lofi-player lofi-player",
+		"on-click-right": "lofi stop"
+	}
+}

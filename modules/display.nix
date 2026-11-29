@@ -55,9 +55,14 @@
       mapfile -t outputs < <(display-outputs)
       primary="''${outputs[0]}"
       if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
-        for out in "''${outputs[@]}"; do
-          hyprctl keyword monitor "$out,preferred,auto,1" >/dev/null
-        done
+        # Left to right, laptop panel first (it sits left of the HDMI monitor); "auto" put it on the right
+        batch=""
+        x=0
+        while read -r out w; do
+          batch+="keyword monitor $out,preferred,''${x}x0,1 ; "
+          x=$((x + w))
+        done < <(hyprctl monitors all -j | jq -r 'sort_by(.name | test("^(eDP|LVDS)") | not) | .[] | "\(.name) \(.availableModes[0] | split("x")[0])"')
+        hyprctl --batch "$batch" >/dev/null
         exit 0
       fi
       for out in "''${outputs[@]}"; do
