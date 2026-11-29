@@ -26,7 +26,12 @@
       xrandrOutput = "HDMI-1-0";
       xrandrLayout = "--output eDP-1 --off --output HDMI-1-0 --auto";
       # Hyprland twin (~/.config/hypr/host.conf): Wayland names the HDMI port HDMI-A-1
-      hyprHost = "exec = hyprctl monitors | grep -q '^Monitor HDMI' && hyprctl keyword monitor eDP-1,disable";
+      # NVIDIA (card2, owns HDMI) renders first; Intel-first copies every frame across GPUs (stutters below 100Hz).
+      # shortcut: card numbers come from /dev/dri/by-path; if Hyprland won't start after a kernel/driver change, recheck them
+      hyprHost = ''
+        env = AQ_DRM_DEVICES,/dev/dri/card2:/dev/dri/card1
+        exec = hyprctl monitors | grep -q '^Monitor HDMI' && hyprctl keyword monitor eDP-1,disable
+      '';
       gitName = "ledangquangdangquang";
       gitEmail = "quang.ld224113@sis.hust.edu.vn";
     };

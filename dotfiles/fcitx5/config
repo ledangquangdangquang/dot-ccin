@@ -79,7 +79,6 @@ ShowPreeditForPassword=False
 AutoSavePeriod=30
 
 [Behavior/DisabledAddons]
-0=notificationitem
-1=kimpanel
-2=virtualkeyboard
-3=waylandim
+0=kimpanel
+1=virtualkeyboard
+2=waylandim

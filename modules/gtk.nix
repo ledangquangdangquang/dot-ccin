@@ -10,6 +10,7 @@
     pkgs.nerd-fonts.noto
     pkgs.nerd-fonts.jetbrains-mono
     pkgs.nerd-fonts.departure-mono
+    pkgs.nerd-fonts.googlesanscode # waybar (mechabar)
   ];
 
   catppuccin.gtk = {

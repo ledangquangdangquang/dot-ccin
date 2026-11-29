@@ -1,84 +1,70 @@
-// Hyprland bar: port of dotfiles/i3status-rust/config.toml (signals match: 1 = volume, 8 = lofi)
+// Hyprland bar: mechabar (https://github.com/sejjy/mechabar, MIT, see LICENSE.mechabar)
+// rewired to this repo's commands; signals: 8 = lofi
 {
-  "layer": "top",
-  "position": "top",
-  "height": 20,
-  "spacing": 0,
-  "modules-left": ["hyprland/workspaces"],
-  "modules-right": [
-    "custom/pomodoro",
-    "custom/lofi",
-    "custom/sys",
-    "network",
-    "custom/bt",
-    "custom/vol",
-    "battery",
-    "clock",
-    "tray"
-  ],
-  "hyprland/workspaces": {
-    "format": "{name}",
-    "sort-by-number": true
-  },
-  "custom/pomodoro": {
-    // 1s: `show` also ticks the pomodoro countdown
-    "exec": "touch -a ~/.cache/pomodoro-tasks; pomodoro-task show",
-    "interval": 1,
-    "on-click": "float-term pomodoro-task pomodoro-task",
-    "on-click-middle": "pomodoro-task timer",
-    "on-click-right": "pomodoro-task done"
-  },
-  "custom/lofi": {
-    "exec": "lofi status",
-    "interval": 5,
-    "signal": 8,
-    "on-click": "lofi click",
-    "on-click-middle": "float-term lofi-player lofi-player",
-    "on-click-right": "lofi stop"
-  },
-  "custom/sys": {
-    "exec": "~/.config/waybar/blocks.sh sys",
-    "interval": 2,
-    "on-click": "float-term htop htop"
-  },
-  "network": {
-    "interface": "wl*",
-    "format-wifi": "󰤨 {essid}",
-    "format-ethernet": "󰈀",
-    "format-disconnected": "󰤭",
-    "tooltip-format-wifi": "{signalStrength}% {ipaddr}",
-    "on-click": "float-term wifitui wifitui"
-  },
-  "custom/bt": {
-    "exec": "~/.config/waybar/blocks.sh bt",
-    "interval": 5,
-    "on-click": "float-term bluetui bluetui"
-  },
-  // custom instead of "pulseaudio": Bluetooth hw-volume sinks emit no pulse change events
-  "custom/vol": {
-    "exec": "~/.config/waybar/blocks.sh vol",
-    "interval": 2,
-    "signal": 1,
-    "on-click": "popup-toggle pavucontrol pavucontrol",
-    "on-click-right": "system-control volume-mute",
-    "on-scroll-up": "system-control volume-up",
-    "on-scroll-down": "system-control volume-down"
-  },
-  "battery": {
-    "interval": 10,
-    "states": { "warning": 30, "critical": 15 },
-    "format": "{icon} {capacity}%",
-    "format-charging": "󰂄 {capacity}%",
-    "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"],
-    "on-click": "battery-menu"
-  },
-  "clock": {
-    "interval": 1,
-    "format": "{:%a %d/%m/%y %H:%M}",
-    "tooltip": false,
-    "on-click": "float-term --size 46x23 lunar-calendar lunar-calendar"
-  },
-  "tray": {
-    "spacing": 4
-  }
+	"mode": "dock",
+	"position": "top",
+	"layer": "top",
+	"height": 0,
+	"spacing": 0,
+	"reload_style_on_change": true,
+
+	"include": ["~/.config/waybar/modules/*.jsonc"],
+
+	"modules-left": [
+		"custom/user",
+
+		"custom/left#bg_1",
+		"hyprland/workspaces",
+		"custom/right#bg_1",
+
+		"hyprland/window"
+	],
+
+	"modules-center": [
+		"custom/left#bg_1",
+		"temperature",
+
+		"custom/left#bg_2",
+		"memory",
+
+		"custom/left#bg_3",
+		"cpu",
+		"custom/gpu",
+		"custom/left_inverse#bg_3",
+
+		"custom/left#accent",
+		"custom/distro",
+		"custom/right#accent",
+
+		"custom/right_inverse#bg_3",
+		"idle_inhibitor",
+		"clock#time",
+		"custom/right#bg_3",
+
+		"clock#date",
+		"custom/right#bg_2",
+
+		"network",
+		"bluetooth",
+		"custom/right#bg_1"
+	],
+
+	"modules-right": [
+		"custom/pomodoro",
+		"custom/lofi",
+		"mpris",
+
+		"custom/left#bg_1",
+		"group/pulseaudio",
+
+		"custom/left#bg_2",
+		"backlight",
+
+		"custom/left#bg_3",
+		"battery",
+		"custom/left_inverse#bg_3",
+
+		"tray",
+		"custom/power"
+	]
 }

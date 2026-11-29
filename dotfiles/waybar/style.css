@@ -1,57 +1,249 @@
-/* Catppuccin Mocha, matches the i3 bar */
+@import "themes/catppuccin-mocha.css";
+
 * {
-  /* pixel font: only 11px/22px land on its grid (pt sizes blur) */
-  font-family: "DepartureMono Nerd Font";
-  font-size: 18px;
-  min-height: 0;
-  border: none;
-  border-radius: 0;
+	font-family: "GoogleSansCode Nerd Font", monospace;
+	font-size: 15px;
+	font-weight: 500;
+	color: @m_fg;
 }
 
-window#waybar {
-  background: #11111b;
-  color: #cdd6f4;
+#waybar {
+	background-color: @m_shadow;
+}
+#waybar > box {
+	margin: 3px;
+	background-color: @m_bg_0;
 }
 
-#workspaces button {
-  min-width: 20px;
-  padding: 0 4px;
-  color: #7f849c;
-  background: #11111b;
+.module {
+	margin-bottom: -1px; /* Vertically align modules */
 }
 
-#workspaces button.active {
-  color: #11111b;
-  background: #cba6f7;
+.modules-center {
+	padding-left: 14px; /* Center center modules */
 }
 
-#workspaces button.urgent {
-  color: #11111b;
-  background: #f38ba8;
+button {
+	border: none;
+	border-radius: 16px;
+	padding: 0 10px;
+	min-width: 16px;
+	min-height: 24px;
+}
+button:hover {
+	background-color: @m_bg_alt;
+	background-image: none;
+	color: @m_fg_alt;
 }
 
+tooltip {
+	border: 2px solid @m_border;
+	border-radius: 0;
+	background-color: @m_bg_0;
+}
+tooltip box {
+	margin: -4px;
+	padding: 0 6px;
+}
+
+menu {
+	border: 2px solid @m_border;
+	border-radius: 0;
+	background-color: @m_bg_0;
+}
+menu menuitem {
+	margin: 0 2px;
+}
+menu menuitem:hover {
+	background-color: @m_bg_alt;
+}
+menu separator {
+	margin: 0 2px;
+	background-color: @m_bg_alt;
+}
+
+/* Left modules */
+
+#custom-user {
+	padding: 0 16px;
+}
+box:hover > #custom-user { /* https://github.com/Alexays/Waybar/issues/5459 */
+	color: @m_fg_alt;
+}
+
+#workspaces {
+	padding: 0 1px;
+	background-color: @m_bg_1;
+}
+#workspaces button.active label,
+#workspaces button.focused label {
+	font-size: 21.5px;
+	color: @m_accent;
+}
+
+#window {
+	margin: -1px 0; /* https://github.com/Alexays/Waybar/issues/2026 */
+	padding-left: 12px;
+}
+
+/* Center modules */
+
+#temperature {
+	background-color: @m_bg_1;
+}
+#temperature.critical {
+	color: @m_critical;
+}
+
+#memory {
+	background-color: @m_bg_2;
+}
+#memory.warning {
+	color: @m_warning;
+}
+#memory.critical {
+	color: @m_critical;
+}
+
+#cpu {
+	background-color: @m_bg_3;
+}
+#cpu.warning {
+	color: @m_warning;
+}
+#cpu.critical {
+	color: @m_critical;
+}
+
+#custom-distro {
+	font-size: 21.5px;
+	padding: 0 10px 0 5px;
+	background-color: @m_accent;
+	color: @m_bg_0;
+}
+
+#idle_inhibitor {
+	background-color: @m_bg_3;
+}
+#idle_inhibitor:hover,
+#idle_inhibitor.deactivated {
+	color: @m_fg_alt;
+}
+#clock.time {
+	padding-right: 6px;
+	background-color: @m_bg_3;
+}
+
+#clock.date {
+	padding-left: 6px;
+	background-color: @m_bg_2;
+}
+#clock.date:hover {
+	color: @m_fg_alt;
+}
+
+#network {
+	padding: 0 6px 0 4px;
+	background-color: @m_bg_1;
+}
+#network:hover {
+	color: @m_fg_alt;
+}
+#bluetooth {
+	padding: 0 4px;
+	background-color: @m_bg_1;
+}
+#bluetooth:hover {
+	color: @m_fg_alt;
+}
+#custom-gpu {
+	background-color: @m_bg_3;
+}
+
+/* Right modules */
+
+#mpris,
 #custom-pomodoro,
-#custom-lofi,
-#custom-sys,
-#network,
-#custom-bt,
-#custom-vol,
-#battery,
-#clock,
+#custom-lofi {
+	padding: 0 12px;
+}
 #tray {
-  padding: 0 8px;
-  background: #313244;
-  margin-left: 2px;
+	padding: 0 6px 0 12px;
+}
+#mpris:hover,
+#mpris.paused {
+	color: @m_fg_alt;
 }
 
+#pulseaudio,
+#wireplumber {
+	background-color: @m_bg_1;
+}
+#pulseaudio:hover,
+#pulseaudio.output.muted,
+#pulseaudio.input.source-muted,
+#wireplumber:hover,
+#wireplumber.muted {
+	color: @m_fg_alt;
+}
+
+#backlight {
+	background-color: @m_bg_2;
+}
+
+#battery {
+	background-color: @m_bg_3;
+}
 #battery.warning {
-  color: #f9e2af;
+	color: @m_warning;
 }
-
 #battery.critical {
-  color: #f38ba8;
+	color: @m_critical;
+}
+#battery.charging {
+	color: @m_charging;
 }
 
-#tray {
-  padding-right: 10px;
+#custom-power {
+	font-size: 18.5px;
+	border-radius: 16px;
+	padding: 0 19px 0 16px;
+	color: @m_accent;
+}
+box:hover > #custom-power, /* https://github.com/Alexays/Waybar/issues/5459 */
+#custom-power:hover {
+	background-color: @m_bg_alt;
+}
+
+/* Dividers */
+
+#custom-left,
+#custom-right,
+#custom-left_inverse,
+#custom-right_inverse {
+	font-size: 22.5px;
+}
+
+#custom-left.accent,
+#custom-right.accent {
+	color: @m_accent;
+}
+#custom-left.bg_1,
+#custom-right.bg_1 {
+	color: @m_bg_1;
+}
+#custom-left.bg_2,
+#custom-right.bg_2 {
+	background-color: @m_bg_1;
+	color: @m_bg_2;
+}
+#custom-left.bg_3,
+#custom-right.bg_3 {
+	background-color: @m_bg_2;
+	color: @m_bg_3;
+}
+
+#custom-left_inverse.bg_3,
+#custom-right_inverse.bg_3 {
+	color: @m_bg_3;
 }

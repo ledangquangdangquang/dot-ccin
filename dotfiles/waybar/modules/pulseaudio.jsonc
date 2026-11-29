@@ -1,0 +1,44 @@
+{
+	"group/pulseaudio": {
+		"modules": [
+			"pulseaudio#output",
+			"pulseaudio#input"
+		],
+		"orientation": "horizontal",
+		"drawer": {
+			"transition-left-to-right": false
+		}
+	},
+
+	"pulseaudio#output": {
+		"format": "{icon} {volume}%",
+		"format-muted": "{icon} {volume}%",
+		"format-icons": {
+			"default": [ "󰕿", "󰖀", "󰕾" ],
+			"default-muted": "󰝟",
+			"headphone": "󰋋",
+			"headphone-muted": "󰟎",
+			"headset": "󰋎",
+			"headset-muted": "󰋐"
+		},
+		"min-length": 8,
+		"max-length": 8,
+		"on-click": "popup-toggle pavucontrol pavucontrol",
+		"on-click-right": "system-control volume-mute",
+		"on-scroll-up": "system-control volume-up",
+		"on-scroll-down": "system-control volume-down",
+		"tooltip-format": "Output Device: {desc}"
+	},
+
+	"pulseaudio#input": {
+		"format": "{format_source}",
+		"format-source": "󰍬 {volume}%",
+		"format-source-muted": "󰍭 {volume}%",
+		"min-length": 8,
+		"max-length": 8,
+		"on-click": "pactl set-source-mute @DEFAULT_SOURCE@ toggle",
+		"on-scroll-up": "pactl set-source-volume @DEFAULT_SOURCE@ +5%",
+		"on-scroll-down": "pactl set-source-volume @DEFAULT_SOURCE@ -5%",
+		"tooltip-format": "Input Device: {desc}"
+	}
+}
