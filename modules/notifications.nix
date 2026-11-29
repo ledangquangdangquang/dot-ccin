@@ -1,17 +1,4 @@
 {pkgs, ...}: let
-  # 4000K white point (Tanner Helland approximation), applied by Hyprland to the whole screen
-  nightShader = pkgs.writeText "night-light.frag" ''
-    #version 300 es
-    precision highp float;
-    in vec2 v_texcoord;
-    uniform sampler2D tex;
-    out vec4 fragColor;
-
-    void main() {
-      vec4 c = texture(tex, v_texcoord);
-      fragColor = vec4(c.rgb * vec3(1.0, 0.808, 0.651), c.a);
-    }
-  '';
   notification-sound = pkgs.writeShellApplication {
     name = "notification-sound";
     runtimeInputs = with pkgs; [
@@ -229,16 +216,15 @@
           ;;
         night-light)
           state_file="''${XDG_RUNTIME_DIR:-/tmp}/night-light"
-          # Hyprland gives the NVIDIA output no gamma control (gammastep hangs): tint with a screen shader.
-          # shortcut: shares decoration:screen_shader with grayscale-toggle, last one wins
+          # Hyprland: gammastep hangs (no gamma on the NVIDIA output); hyprsunset (exec-once) sets the color matrix
           if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
             if [[ -e "$state_file" ]]; then
               rm -f "$state_file"
-              hyprctl keyword decoration:screen_shader "[[EMPTY]]" >/dev/null
+              hyprctl hyprsunset identity >/dev/null
               set -- "Off · 6500K" weather-clear-symbolic
             else
               touch "$state_file"
-              hyprctl keyword decoration:screen_shader ${nightShader} >/dev/null
+              hyprctl hyprsunset temperature 4000 >/dev/null
               set -- "On · 4000K" weather-clear-night-symbolic
             fi
             exec notify-send --app-name="System" --expire-time=1500 \

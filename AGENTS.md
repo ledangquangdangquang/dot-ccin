@@ -4,7 +4,7 @@
 
 This repository manages Ubuntu dotfiles with Nix flakes and Home Manager.
 
-The active window manager is i3. Treat `dotfiles/i3/` as the window manager configuration. A Hyprland (Wayland) session runs alongside it: `dotfiles/hypr/` (same keys, plus hyprlock/hypridle) and `dotfiles/waybar/` (port of the i3status-rust bar). Hyprland, hyprlock and hypridle come from apt. Shared scripts branch on `$HYPRLAND_INSTANCE_SIGNATURE` (Wayland tools: grim/slurp, wl-clipboard, swaybg via `wallpaper-set`, hyprctl); keep both branches working. This project configures supporting tools (rofi, dunst, power menu, etc.); the window manager itself is installed externally.
+The active window manager is i3. Treat `dotfiles/i3/` as the window manager configuration. A Hyprland (Wayland) session runs alongside it: `dotfiles/hypr/` (same keys, plus hyprlock/hypridle) and `dotfiles/waybar/` (port of the i3status-rust bar). Hyprland, hyprlock, hypridle and hyprpolkitagent come from apt; kanshi (monitor profiles from `hostMain.kanshi`) and hyprsunset (night light) come from Nix. Shared scripts branch on `$HYPRLAND_INSTANCE_SIGNATURE` (Wayland tools: grim/slurp, wl-clipboard, swaybg via `wallpaper-set`, hyprctl); keep both branches working. This project configures supporting tools (rofi, dunst, power menu, etc.); the window manager itself is installed externally.
 
 **App configuration priority**: Add packages to `modules/packages.nix` first. For app configuration files, create `dotfiles/<app>/` and link it via `configApps` in `modules/dotfiles.nix`. Home Manager declarative modules (e.g., `programs.rofi`, `services.dunst`) should only be used when they offer deep integration that a simple config file cannot replicate (e.g., systemd services, generated configs).
 
@@ -17,12 +17,15 @@ The active window manager is i3. Treat `dotfiles/i3/` as the window manager conf
 - `modules/dotfiles.nix` maps selected folders from `dotfiles/` into `~/.config`. Its `configApps` list is the place to register newly linked application folders.
 - `modules/fcitx.nix` configures Fcitx5, the Lotus input method (`fcitx5-lotus`, config in `dotfiles/lotus/lotus.conf`; its root uinput server is installed by the one-shot sudo script `lotus-setup`), and input-method environment variables.
 - Wi-Fi and Bluetooth use on-demand TUIs `wifitui` (`Mod+w`) and `bluetui` (`Mod+Shift+w`) in floating Alacritty windows (via `float-term`), bound in `dotfiles/i3/config`; no tray applets run.
+- `modules/gpu.nix` gives Nix apps the NVIDIA userspace libs (`targets.genericLinux.gpu.nvidia`) from `hostMain.nvidiaDriver`; the version must equal the host driver (`/sys/module/nvidia/version`), the switch warns when Ubuntu moved it (update steps in INSTALL.md step 4).
 - `modules/lock.nix` provides `lock-screen` (blurred wallpaper + Ubuntu's `/usr/bin/i3lock`), triggered by `xss-lock`.
 - `modules/notifications.nix` configures dunst notification daemon.
 - `modules/touchpad.nix` provides `touchpad-setup` (tap to click, natural scrolling, 2-finger right click, pointer speed), run by i3.
 - `modules/screenshot.nix` provides the maim + Satty screenshot workflow.
 - `modules/fuzzyvim.nix` provides the Fzf-based project/file picker.
 - `modules/default-apps.nix` sets MIME defaults, Thunar prefs (xfconf), and the terminal used by Thunar/GLib (`xdg-terminal-exec` → Alacritty).
+- `modules/look.nix` links Look launcher settings (`~/.look/config` → `dotfiles/look/config`; `lookapp` itself is from apt) and provides `look-toggle`/`look-nav`, which drive the Hyprland `look` submap (Ctrl+J/K move through results while Look is open).
+- `modules/maint.nix` provides `maint-menu` (`Mod+Shift+u`, i3 and Hyprland): rofi list of jobs run by `maint-run` in a `float-term` popup (health check, rebuild, flake update, apt upgrade, NVIDIA driver sync to `hostMain.nvidiaDriver`, GPU setup, Look update, restart services, Nix cleanup, firmware). Add new fixes there.
 - `modules/menu-util.nix` defines the shared rofi `menu` wrapper (passed to modules as the `menu` arg); `modules/menu.nix` installs it with `menu-launcher`.
 - `modules/display.nix` provides `display-menu` (xrandr extend/duplicate/only), `popup-toggle` (second launch closes the window), `float-term` (toggling floating Alacritty popups that stay centered across monitors with different DPI), and writes `~/.config/i3/host.conf` from `hostMain`.
 - `modules/clipboard/` (cliphist watcher + Rust TUI history), `wallpaper.nix`, `power.nix`, `pomodoro/` (Rust TUI task list), `lofi/` (mpv script + Rust TUI player), `calendar/` (Rust TUI lunar calendar), `vlc.nix`, and `yazi.nix` provide their respective commands/config.

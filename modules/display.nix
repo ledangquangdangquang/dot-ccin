@@ -227,4 +227,5 @@ in {
   '';
   # Sourced by dotfiles/hypr/hyprland.conf; Wayland names outputs differently (HDMI-A-1)
   xdg.configFile."hypr/host.conf".text = hostMain.hyprHost;
+  xdg.configFile."kanshi/config".text = hostMain.kanshi;
 }

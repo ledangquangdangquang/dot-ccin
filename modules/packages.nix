@@ -4,6 +4,8 @@
     i3status-rust
     waybar # Hyprland bar (dotfiles/waybar), i3 keeps i3status-rust
     wl-clipboard # wl-copy/wl-paste for nvim/tmux under Wayland
+    kanshi # Hyprland monitor profiles (hostMain.kanshi)
+    hyprsunset # Hyprland night light (system-control night-light)
     nerd-fonts.fira-code
     fum
     fzf

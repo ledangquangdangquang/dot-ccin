@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
-# Automates INSTALL.md steps 2-6. Run from the cloned repo: ./install.sh [--ddc]
+# Automates INSTALL.md steps 2-7. Run from the cloned repo: ./install.sh [--ddc] [--hyprland]
 set -euo pipefail
 cd "$(dirname "$0")"
 
 step() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
 
 ddc=false
+hyprland=false
 for arg in "$@"; do
   case "$arg" in
     --ddc) ddc=true ;;
-    *) echo "unknown option: $arg (usage: ./install.sh [--ddc])" >&2; exit 1 ;;
+    --hyprland) hyprland=true ;;
+    *) echo "unknown option: $arg (usage: ./install.sh [--ddc] [--hyprland])" >&2; exit 1 ;;
   esac
 done
 
@@ -88,6 +90,20 @@ if $ddc; then
   sudo modprobe i2c-dev
   sudo udevadm control --reload
   sudo udevadm trigger --action=add --subsystem-match=i2c-dev --settle
+fi
+
+if $hyprland; then
+  step "Hyprland session"
+  sudo apt install -y hyprland hyprlock hypridle xdg-desktop-portal-hyprland hyprpolkitagent
+  # Look launcher (Mod+Space): .deb from GitHub, newer than Nix's lookapp
+  if ! command -v lookapp >/dev/null; then
+    url="$(curl -fsSL https://api.github.com/repos/kunkka19xx/look/releases/latest | grep -o 'https://[^"]*_amd64\.deb' | head -1)"
+    tmp="$(mktemp -d)"
+    curl -fsSLo "$tmp/look.deb" "$url"
+    sudo apt install -y "$tmp/look.deb"
+    rm -rf "$tmp"
+  fi
+  echo "NVIDIA laptops: check AQ_DRM_DEVICES in hostMain.hyprHost matches ls -l /dev/dri/by-path/ (INSTALL.md step 7)"
 fi
 
 step "Done"

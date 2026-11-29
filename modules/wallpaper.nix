@@ -14,7 +14,8 @@
         exec feh --bg-fill --no-fehbg "$1"
       fi
       [ -r "$1" ] || exit 1
-      mapfile -t old < <(pgrep -x swaybg || true)
+      # Nix wraps swaybg: the process is named .swaybg-wrapped
+      mapfile -t old < <(pgrep -x '\.?swaybg(-wrapped)?' || true)
       setsid -f swaybg -m fill -i "$1" >/dev/null 2>&1
       # kill the old one after the new one draws: no flash of the bare background
       if [ "''${#old[@]}" -gt 0 ]; then

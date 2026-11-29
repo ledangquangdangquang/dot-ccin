@@ -73,6 +73,8 @@ bindsym $mod+Shift+z exec --no-startup-id zathura
 bindsym $mod+q kill
 # Power menu
 bindsym $mod+x exec --no-startup-id power-menu
+# Maintenance: health check, rebuild, updates, NVIDIA sync (modules/maint.nix)
+bindsym $mod+Shift+u exec --no-startup-id maint-menu
 # Launch menu (rofi)
 bindsym $mod+space exec --no-startup-id menu-launcher
 bindsym $mod+Shift+space exec --no-startup-id file-search
@@ -110,7 +112,7 @@ for_window [class="^(wifitui|bluetui|htop|pavucontrol|pomodoro-task|lofi-player|
 # rofi runs with -normal-window (see modules/menu-util.nix) so F8 can screenshot it
 for_window [class="^Rofi$"] floating enable, border none, move position center
 # Sized in cells by float-term --size (fits the calendar on any monitor DPI)
-for_window [class="^(lunar-calendar|note-picker)$"] floating enable, move position center
+for_window [class="^(lunar-calendar|note-picker|maint)$"] floating enable, move position center
 # Lofi track picker
 bindsym $mod+m exec --no-startup-id float-term lofi-player lofi-player
 # Lofi repeat current track on/off

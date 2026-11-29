@@ -30,14 +30,34 @@
       # shortcut: card numbers come from /dev/dri/by-path; if Hyprland won't start after a kernel/driver change, recheck them
       hyprHost = ''
         env = AQ_DRM_DEVICES,/dev/dri/card2:/dev/dri/card1
-        exec = hyprctl monitors | grep -q '^Monitor HDMI' && hyprctl keyword monitor eDP-1,disable
       '';
+      # Hyprland monitor profiles (~/.config/kanshi/config): applied on HDMI plug/unplug
+      kanshi = ''
+        profile docked {
+          output eDP-1 disable
+          output HDMI-A-1 enable
+        }
+        profile laptop {
+          output eDP-1 enable
+        }
+      '';
+      # NVIDIA userspace for Nix GPU apps (modules/gpu.nix). MUST equal the host driver: cat /sys/module/nvidia/version
+      # After Ubuntu updates the driver: set version, get sha256 with
+      #   nix store prefetch-file https://download.nvidia.com/XFree86/Linux-x86_64/<version>/NVIDIA-Linux-x86_64-<version>.run
+      # then rebuild and rerun: sudo "$(readlink -f ~/.nix-profile/bin/non-nixos-gpu-setup)"
+      # null = no NVIDIA (Mesa only, e.g. Intel/AMD machines)
+      nvidiaDriver = {
+        version = "595.99.02";
+        sha256 = "sha256-6HR3lYv3YwcFSTJL1a1slI66btIQ5EAFs+/4SUD24ew=";
+      };
       gitName = "ledangquangdangquang";
       gitEmail = "quang.ld224113@sis.hust.edu.vn";
     };
     pkgs = import nixpkgs {
       inherit system;
       config.allowUnfree = true;
+      # NVIDIA userspace libs for Nix (hostMain.nvidiaDriver): same driver/license Ubuntu already installed
+      config.nvidia.acceptLicense = true;
     };
 
     mkHome = targetUser:
