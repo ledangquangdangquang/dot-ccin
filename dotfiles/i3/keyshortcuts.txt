@@ -31,6 +31,7 @@ Mod + Ctrl + m          Toggle lofi repeat current track
 Mod + t                 Open task list
 Mod + c                 Open lunar calendar
 Mod + Ctrl + c          Toggle grayscale filter
+Mod + Shift + c         Color picker, hex to clipboard (Hyprland only)
 
 NOTIFICATIONS AND SCREENSHOTS
 ────────────────────────────────────────────────────────────
