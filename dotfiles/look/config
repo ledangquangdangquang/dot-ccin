@@ -1,0 +1,85 @@
+launch_at_login=true
+
+# Added by look update
+app_scan_roots=/usr/share/applications,/usr/local/share/applications
+app_scan_depth=3
+app_exclude_paths=
+app_exclude_names=
+file_scan_roots=Desktop,Documents,Downloads,Pictures,Videos
+file_scan_extra_roots=
+file_scan_depth=4
+file_scan_limit=8000
+file_exclude_paths=
+ignored_patterns_sample=
+lazy_indexing_enabled=true
+super_actions_enabled=true
+localized_app_names=false
+skip_dir_names=node_modules,target,build,dist,library,applications,old firefox data,deriveddata,pods,vendor,out,coverage,tmp,cache,venv
+clipboard_history_limit=10
+query_retention_seconds=5
+hints_enabled=true
+search_placeholder=Type whatever you want
+alias_note=Notion|Obsidian|Notes|Apple Notes|Bear|Logseq|OneNote|Microsoft OneNote|Sticky Notes|Joplin
+alias_code=Visual Studio Code|VSCode|Cursor|Windsurf|IntelliJ IDEA|PyCharm|WebStorm|Neovim|Xcode|Zed|Visual Studio|Notepad++|Sublime Text
+alias_term=Terminal|iTerm|iTerm2|Ghostty|WezTerm|Alacritty|Kitty|Warp|Windows Terminal|PowerShell|Command Prompt|wsl
+alias_chat=Slack|Discord|Telegram|Messages|Microsoft Teams|Teams|WhatsApp|Signal|Zoom
+alias_music=Spotify|Apple Music|Music|YouTube Music|VLC|Windows Media Player|foobar2000
+alias_brow=Safari|Arc|Google Chrome|Chrome|Firefox|Brave|Microsoft Edge|Edge|Brave Browser|Vivaldi|Opera
+
+# Unfinished tasks a day in /todo accepts (1-20). Completing one frees a slot.
+# Out-of-range values fall back to 3.
+todo_task_limit=3
+
+# Target languages for the t" translation panel, comma-separated BCP-47 codes,
+# shown in this order, at most 3. Unknown or duplicate codes are dropped and
+# extras past the third; an empty list falls back to vi,en,ja.
+translate_languages=vi,en,ja
+
+# Search engine for Cmd+Enter / Ctrl+Enter and web suggestion rows: google,
+# duckduckgo, bing, or an http(s) URL with %s. Anything else is
+# marked red in Settings and searches use google.
+web_search_engine=google
+
+# Preferred tools, by name (nvim, zed, ghostty, nautilus), not a command.
+# Empty changes nothing. Editing uses text_editor on a file and code_editor on
+# a folder; one of the two covers both. Used by the row's action menu and by
+# Cmd+E / Cmd+T (Ctrl elsewhere).
+text_editor=
+code_editor=
+terminal=
+file_manager=
+ui_theme=catppuccin
+ui_surface=
+layout=split
+ui_font_name=
+ui_blur_style=high_contrast
+bar_slot=todo
+row_digits=true
+animations_enabled=
+christmas_decorations=true
+christmas_snow=
+inner_gap=
+ui_surface_radius=
+ui_tint_red=0.12
+ui_tint_green=0.12
+ui_tint_blue=0.18
+ui_tint_opacity=
+ui_blur_opacity=0.95
+settings_blur_multiplier=
+ui_font_size=16
+ui_font_red=0.81
+ui_font_green=0.80
+ui_font_blue=0.90
+ui_font_opacity=
+ui_border_thickness=
+ui_border_red=0.58
+ui_border_green=0.58
+ui_border_blue=0.65
+ui_border_opacity=
+ai_enabled=
+ui_bg_image=
+ui_bg_layout=
+backend_log_level=
+ui_compositor_blur=
+ui_bg_opacity=
+ui_bg_blur=

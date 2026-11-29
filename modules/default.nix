@@ -25,11 +25,14 @@
     ./power.nix
     ./lock.nix
     ./display.nix
+    ./gpu.nix
     ./touchpad.nix
     ./audio.nix
     ./clipboard
     ./wifimanager
     ./menu.nix
+    ./maint.nix
+    ./look.nix
     ./yazi.nix
     ./grayscale.nix
     ./grub.nix
