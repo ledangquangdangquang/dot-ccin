@@ -6,7 +6,6 @@
     "zathura"
     "i3"
     "hypr"
-    "waybar"
     "i3status-rust"
     "fcitx5"
     "weathr"
@@ -43,5 +42,6 @@ in {
       # Same reason: new tab page assets (fonts) are added over time.
       "newtab".source = createSymlink "${dotfiles}/newtab";
       "swayosd".source = createSymlink "${dotfiles}/swayosd";
+      "waybar".source = createSymlink "${dotfiles}/waybar";
     };
 }

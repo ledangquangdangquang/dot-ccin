@@ -11,15 +11,18 @@
       xset
     ];
     text = ''
-      choice="$({
-        printf '󰌾  Lock\tlock\n'
-        printf '󰒲  Suspend\tsuspend\n'
-        printf '󰍃  Logout\tlogout\n'
-        printf '󰜉  Reboot\treboot\n'
-        printf '󰐥  Shutdown\tshutdown\n'
-      } | menu --dmenu --with-nth=1 --prompt='Power ❯ ' --lines=5 --width=36)" || exit 0
-
-      IFS=$'\t' read -r _ action <<< "$choice"
+      # power-menu ACTION skips the picker (waybar power dropdown); logout/reboot/shutdown still confirm
+      action="''${1:-}"
+      if [ -z "$action" ]; then
+        choice="$({
+          printf '󰌾  Lock\tlock\n'
+          printf '󰒲  Suspend\tsuspend\n'
+          printf '󰍃  Logout\tlogout\n'
+          printf '󰜉  Reboot\treboot\n'
+          printf '󰐥  Shutdown\tshutdown\n'
+        } | menu --dmenu --with-nth=1 --prompt='Power ❯ ' --lines=5 --width=36)" || exit 0
+        IFS=$'\t' read -r _ action <<< "$choice"
+      fi
 
       confirm() {
         local label="$1"

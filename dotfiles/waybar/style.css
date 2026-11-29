@@ -77,7 +77,6 @@ box:hover > #custom-user { /* https://github.com/Alexays/Waybar/issues/5459 */
 }
 #workspaces button.active label,
 #workspaces button.focused label {
-	font-size: 21.5px;
 	color: @m_accent;
 }
 
@@ -115,13 +114,6 @@ box:hover > #custom-user { /* https://github.com/Alexays/Waybar/issues/5459 */
 	color: @m_critical;
 }
 
-#custom-distro {
-	font-size: 21.5px;
-	padding: 0 10px 0 5px;
-	background-color: @m_accent;
-	color: @m_bg_0;
-}
-
 #idle_inhibitor {
 	background-color: @m_bg_3;
 }
@@ -130,8 +122,10 @@ box:hover > #custom-user { /* https://github.com/Alexays/Waybar/issues/5459 */
 	color: @m_fg_alt;
 }
 #clock.time {
-	padding-right: 6px;
-	background-color: @m_bg_3;
+	padding: 0 4px;
+	font-weight: bold;
+	background-color: @m_accent;
+	color: @m_bg_0;
 }
 
 #clock.date {
@@ -159,6 +153,11 @@ box:hover > #custom-user { /* https://github.com/Alexays/Waybar/issues/5459 */
 #custom-gpu {
 	background-color: @m_bg_3;
 }
+/* hardware drawer: one segment colour */
+#hardware #temperature,
+#hardware #memory {
+	background-color: @m_bg_3;
+}
 
 /* Right modules */
 
@@ -169,6 +168,16 @@ box:hover > #custom-user { /* https://github.com/Alexays/Waybar/issues/5459 */
 }
 #tray {
 	padding: 0 6px 0 12px;
+}
+#privacy {
+	padding: 0 6px 0 12px;
+}
+/* mic/screen-share in use: red pill */
+#privacy-item {
+	padding: 0 6px;
+	border-radius: 6px;
+	background-color: @m_critical;
+	color: @m_bg_0;
 }
 #mpris:hover,
 #mpris.paused {

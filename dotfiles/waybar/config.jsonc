@@ -22,30 +22,23 @@
 
 	"modules-center": [
 		"custom/left#bg_1",
-		"temperature",
-
+		"network",
+		"bluetooth",
 		"custom/left#bg_2",
-		"memory",
-
 		"custom/left#bg_3",
-		"cpu",
-		"custom/gpu",
+		"group/hardware",
 		"custom/left_inverse#bg_3",
 
 		"custom/left#accent",
-		"custom/distro",
+		"clock#time",
 		"custom/right#accent",
 
 		"custom/right_inverse#bg_3",
 		"idle_inhibitor",
-		"clock#time",
 		"custom/right#bg_3",
 
 		"clock#date",
 		"custom/right#bg_2",
-
-		"network",
-		"bluetooth",
 		"custom/right#bg_1"
 	],
 
@@ -64,6 +57,7 @@
 		"battery",
 		"custom/left_inverse#bg_3",
 
+		"privacy",
 		"tray",
 		"custom/power"
 	]
