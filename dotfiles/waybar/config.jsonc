@@ -21,25 +21,9 @@
 	],
 
 	"modules-center": [
-		"custom/left#bg_1",
-		"network",
-		"bluetooth",
-		"custom/left#bg_2",
-		"custom/left#bg_3",
-		"group/hardware",
-		"custom/left_inverse#bg_3",
-
 		"custom/left#accent",
 		"clock#time",
-		"custom/right#accent",
-
-		"custom/right_inverse#bg_3",
-		"idle_inhibitor",
-		"custom/right#bg_3",
-
-		"clock#date",
-		"custom/right#bg_2",
-		"custom/right#bg_1"
+		"custom/right#accent"
 	],
 
 	"modules-right": [
@@ -59,6 +43,8 @@
 
 		"privacy",
 		"tray",
+		"network",
+		"bluetooth",
 		"custom/power"
 	]
 }

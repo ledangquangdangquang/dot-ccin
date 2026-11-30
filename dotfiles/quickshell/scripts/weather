@@ -1,0 +1,19 @@
+#!/bin/sh
+# Open-Meteo (no key); same coordinates as dotfiles/weathr/config.toml
+lat=${WEATHER_LAT:-21.0285} lon=${WEATHER_LON:-105.8542} city=${WEATHER_CITY:-Hanoi}
+curl -sf --max-time 10 "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&timezone=auto&forecast_days=1&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=sunrise,sunset,uv_index_max" |
+  jq -c --arg city "$city" '
+    .current.weather_code as $c
+    | (if $c == 0 then ["󰖙", "Clear"]
+       elif $c <= 3 then ["󰖕", "Cloudy"]
+       elif $c <= 48 then ["󰖑", "Fog"]
+       elif $c <= 67 then ["󰖗", "Rain"]
+       elif $c <= 77 then ["󰖘", "Snow"]
+       elif $c <= 82 then ["󰖖", "Showers"]
+       else ["󰖓", "Storm"] end) as $w
+    | {city: $city, icon: $w[0], desc: $w[1],
+       temp: (.current.temperature_2m | round), feels: (.current.apparent_temperature | round),
+       humidity: .current.relative_humidity_2m, wind: (.current.wind_speed_10m | round),
+       uv: (.daily.uv_index_max[0] | round),
+       sunrise: .daily.sunrise[0][11:], sunset: .daily.sunset[0][11:]}' ||
+  echo '{}'

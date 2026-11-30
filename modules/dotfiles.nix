@@ -43,5 +43,6 @@ in {
       "newtab".source = createSymlink "${dotfiles}/newtab";
       "swayosd".source = createSymlink "${dotfiles}/swayosd";
       "waybar".source = createSymlink "${dotfiles}/waybar";
+      "quickshell".source = createSymlink "${dotfiles}/quickshell";
     };
 }

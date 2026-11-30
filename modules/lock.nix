@@ -58,5 +58,10 @@
     '';
   };
 in {
-  home.packages = [lockScreen];
+  home.packages = [
+    lockScreen
+    # hyprlock clock/date fonts (dotfiles/hypr/hyprlock.conf)
+    (pkgs.google-fonts.override {fonts = ["Caveat"];})
+    pkgs.monaspace
+  ];
 }

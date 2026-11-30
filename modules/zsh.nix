@@ -22,6 +22,7 @@
 
     shellAliases = {
       t = "tmux new-session -A -s main";
+      neofetch = "fastfetch"; # neofetch is unmaintained; fastfetch is installed (dotfiles/fastfetch)
       rebuild = "nix flake check && nix run --inputs-from . home-manager -- switch --flake .#${user}";
     };
   };
