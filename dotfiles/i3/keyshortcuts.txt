@@ -1,5 +1,5 @@
 i3 — Mod is the Super/Windows key
-Hyprland session: same keys; Mod+Tab cycles windows, Mod+o/u set the 70/30 split vertical/horizontal, Mod+Space opens Look (lookapp), Ctrl+J/K move down/up in it
+Hyprland session: same keys; Mod+Tab cycles windows, Mod+o/u set the 70/30 split vertical/horizontal, Mod+Space opens Look (lookapp), Ctrl+J/K move down/up in it, Ctrl+L opens its actions menu
 ────────────────────────────────────────────────────────────
 Mod + i                 Show this shortcut list
 Mod + Return            Open Alacritty terminal

@@ -39,10 +39,17 @@
   };
 
   # look-nav ARROW LETTER: arrow key to Look if it is open, else give Ctrl+LETTER back to the app
+  # look-nav actions: Look's own Ctrl+K (actions menu, e.g. "New Terminal"), which the submap took for Up
   lookNav = pkgs.writeShellApplication {
     name = "look-nav";
     runtimeInputs = with pkgs; [jq wtype];
     text = ''
+      if [ "$1" = actions ]; then
+        # Leave the submap so its Ctrl+K bind doesn't catch the synthetic key
+        hyprctl dispatch submap reset >/dev/null
+        wtype -M ctrl k -m ctrl
+        exec hyprctl dispatch submap look >/dev/null
+      fi
       if ${layerOpen}; then
         exec wtype -k "$1"
       fi
