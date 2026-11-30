@@ -3,7 +3,8 @@ return {
   "neovim/nvim-lspconfig",
   opts = {
     servers = {
-      nil_ls = { mason = false },
+      -- fetch missing flake inputs silently instead of prompting on every flake.nix open
+      nil_ls = { mason = false, settings = { ["nil"] = { nix = { flake = { autoArchive = true } } } } },
       -- pull diagnostics race: nvim keeps pyright's empty result, so errors never show
       pyright = { mason = false, init_options = { disablePullDiagnostics = true } },
       clangd = { mason = false },

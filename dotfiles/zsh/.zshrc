@@ -8,6 +8,8 @@ export PATH="$PATH:/snap/bin"
 export LD_LIBRARY_PATH="/usr/lib:$LD_LIBRARY_PATH"
 # export LD_LIBRARY_PATH="/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH"
 eval "$(starship init zsh)"
+# Tiled windows resize right after the shell starts, leaving the missing-newline "%" mark behind
+PROMPT_EOL_MARK=''
 export EDITOR=nvim
 export STARSHIP_CONFIG=~/.config/starship/starship.toml
 # Catppuccin Mocha for zsh-syntax-highlighting
