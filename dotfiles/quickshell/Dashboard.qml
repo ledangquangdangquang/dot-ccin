@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Widgets
 
 // Clock dropdown: profile, calendar, weather, system rings, lofi, pomodoro tasks
 Rectangle {
@@ -22,7 +23,11 @@ Rectangle {
         Quickshell.execDetached(cmd);
     }
 
-    onActiveChanged: if (active) calOff = 0
+    property int faceVersion: 0
+    onActiveChanged: if (active) {
+        calOff = 0;
+        faceVersion++;
+    }
 
     color: Qt.alpha(Theme.crust, 0.96)
     border.color: Theme.surface0
@@ -68,19 +73,50 @@ Rectangle {
         // ---------- profile ----------
         Rectangle {
             Layout.fillWidth: true
-            implicitHeight: 76
+            implicitHeight: 92
             radius: 14
             color: Theme.base
             RowLayout {
                 anchors.fill: parent
                 anchors.margins: 12
                 spacing: 14
-                Rectangle {
-                    implicitWidth: 52
-                    implicitHeight: 52
-                    radius: 26
+                // ~/.face if set, else the Ubuntu glyph; click to choose a picture (scripts/avatar)
+                ClippingRectangle {
+                    implicitWidth: 64
+                    implicitHeight: 64
+                    radius: 32
                     color: Theme.surface0
-                    T { anchors.centerIn: parent; text: "󰕈"; color: Theme.peach; font.pixelSize: 28 }
+                    T {
+                        anchors.centerIn: parent
+                        visible: face.status !== Image.Ready
+                        text: "󰕈"
+                        color: Theme.peach
+                        font.pixelSize: 34
+                    }
+                    Image {
+                        id: face
+                        anchors.fill: parent
+                        // the version query re-reads the file each time the dashboard opens
+                        source: "file://" + Quickshell.env("HOME") + "/.face?v=" + root.faceVersion
+                        sourceSize: Qt.size(128, 128)
+                        fillMode: Image.PreserveAspectCrop
+                        cache: false
+                        asynchronous: true
+                    }
+                    Rectangle {
+                        anchors.fill: parent
+                        color: Qt.alpha(Theme.crust, 0.6)
+                        opacity: avatarMa.containsMouse ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: 120 } }
+                        T { anchors.centerIn: parent; text: "󰄀"; font.pixelSize: 20 }
+                    }
+                    MouseArea {
+                        id: avatarMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.runAndClose([root.scripts + "avatar"])
+                    }
                 }
                 ColumnLayout {
                     spacing: 2
@@ -88,20 +124,20 @@ Rectangle {
                         readonly property int h: clock.hours
                         text: h < 12 ? "good morning," : h < 18 ? "good afternoon," : "good evening,"
                         color: Theme.overlay0
-                        font.pixelSize: 11
+                        font.pixelSize: 15
                     }
-                    T { text: sys.json.user ?? ""; font.pixelSize: 20; font.bold: true }
+                    T { text: sys.json.user ?? ""; font.pixelSize: 26; font.bold: true }
                 }
                 Item { Layout.fillWidth: true }
                 Repeater {
                     model: ["󰌢 " + (sys.json.host ?? ""), "󰔟 " + (sys.json.uptime ?? "")]
                     Rectangle {
                         required property string modelData
-                        implicitWidth: chip.implicitWidth + 18
-                        implicitHeight: 22
-                        radius: 8
+                        implicitWidth: chip.implicitWidth + 24
+                        implicitHeight: 32
+                        radius: 10
                         color: Theme.surface0
-                        T { id: chip; anchors.centerIn: parent; text: modelData; color: Theme.subtext0; font.pixelSize: 11 }
+                        T { id: chip; anchors.centerIn: parent; text: modelData; color: Theme.subtext0; font.pixelSize: 14 }
                     }
                 }
             }

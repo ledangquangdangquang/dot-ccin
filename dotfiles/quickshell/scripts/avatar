@@ -1,0 +1,5 @@
+#!/bin/sh
+# Pick an image and copy it to ~/.face (dashboard avatar; the same file GTK/display managers read)
+f=$(zenity --file-selection --title="Choose avatar" \
+  --file-filter='Images | *.png *.jpg *.jpeg *.webp *.gif *.bmp') || exit 0
+cp -f -- "$f" "$HOME/.face"
