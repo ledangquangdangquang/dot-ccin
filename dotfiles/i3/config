@@ -35,6 +35,8 @@ exec --no-startup-id dbus-update-activation-environment --systemd PATH
 exec --no-startup-id systemctl --user stop xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-hyprland
 # The systemd user manager outlives logout: drop a previous Hyprland session's env (scripts branch on it)
 exec --no-startup-id systemctl --user unset-environment WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE HYPRLAND_CMD
+# Runtime dir outlives logout: drop stale night light/grayscale state (gamma is reset on login)
+exec --no-startup-id rm -f "$XDG_RUNTIME_DIR/night-light" "$XDG_RUNTIME_DIR/grayscale"
 exec --no-startup-id fcitx5 -d
 exec --no-startup-id alacritty
 exec --no-startup-id picom --config ~/.config/picom/picom.conf

@@ -1,0 +1,17 @@
+#!/bin/sh
+# Pomodoro state for the dashboard, read from pomodoro-task's files (modules/pomodoro/src/main.rs).
+# Not `pomodoro-task show`: that advances the timer, and waybar's custom/pomodoro is its single ticker.
+f=~/.cache/pomodoro-tasks t=~/.cache/pomodoro-timer
+timer=$(awk -F'\t' -v now="$(date +%s)" '{
+  left = ($2 == "run") ? $3 - now : $3; if (left < 0) left = 0
+  printf "%s\t%s\t%02d:%02d", $1, $2, left / 60, left % 60 }' "$t" 2>/dev/null)
+touch -a "$f"
+# next[].i is the todo index `pomodoro-task start` takes (todo order = file order)
+jq -Rsc --arg timer "${timer:-idle	pause	25:00}" '
+  [split("\n")[] | select(length > 0) | split("\t") | {state: .[0], name: .[1]}] as $t
+  | [$t[] | select(.state == "todo") | .name] as $todo
+  | ($timer | split("\t")) as $tm
+  | {total: ($t | length), done: ([$t[] | select(.state == "done")] | length),
+     doing: ([$t[] | select(.state == "doing") | .name][0] // ""),
+     next: ($todo | to_entries | map({i: .key, name: .value})),
+     mode: $tm[0], running: ($tm[1] == "run"), timer: $tm[2]}' "$f"

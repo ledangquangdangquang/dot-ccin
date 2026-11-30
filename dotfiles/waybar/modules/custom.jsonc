@@ -1,4 +1,5 @@
-// Our modules: workspaces, launcher/power wired to this repo's commands, VRAM, pomodoro, lofi (signal 8)
+// Our modules: workspaces, launcher/power wired to this repo's commands, pomodoro, lofi (signal 8)
+// pomodoro/lofi show only while active (pomodoro's show also ticks the timer); full controls: quickshell dashboard
 {
 	"hyprland/workspaces": {
 		// workspace name + one icon per open app
@@ -26,52 +27,21 @@
 		"on-click": "menu-launcher",
 		"tooltip-format": "App launcher"
 	},
-	// CPU stays visible; hover slides out temperature, RAM and GPU to its left
-	"group/hardware": {
-		"modules": [
-			"cpu",
-			"temperature",
-			"memory",
-			"custom/gpu"
-		],
-		"orientation": "horizontal",
-		"drawer": {
-			"transition-duration": 300,
-			"transition-left-to-right": false
-		}
-	},
 	"custom/power": {
 		"format": "󰐥",
-		"menu": "on-click",
-		"menu-file": "~/.config/waybar/power_menu.xml",
-		"menu-actions": {
-			"lock": "power-menu lock",
-			"suspend": "power-menu suspend",
-			"logout": "power-menu logout",
-			"reboot": "power-menu reboot",
-			"shutdown": "power-menu shutdown"
-		},
+		"on-click": "qs ipc call dropdown toggle power",
 		"on-click-right": "power-menu",
 		"tooltip-format": "Power (right click: rofi menu)"
 	},
-	"custom/gpu": {
-		"exec": "nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader,nounits | awk -F', ' '{printf \"%d\", $1*100/$2}'",
-		"format": "󰢮 {}%",
-		"interval": 10,
-		"min-length": 8,
-		"max-length": 8,
-		"tooltip-format": "VRAM used",
-		"on-click": "float-term htop htop"
-	},
 	"custom/pomodoro": {
-		"exec": "touch -a ~/.cache/pomodoro-tasks; pomodoro-task show",
+		"exec": "touch -a ~/.cache/pomodoro-tasks; pomodoro-task show | grep -v '^No task in progress\\|^All done'",
 		"interval": 1,
 		"on-click": "float-term pomodoro-task pomodoro-task",
 		"on-click-middle": "pomodoro-task timer",
 		"on-click-right": "pomodoro-task done"
 	},
 	"custom/lofi": {
-		"exec": "lofi status",
+		"exec": "lofi status | grep -v ' Lofi$'",
 		"interval": 5,
 		"signal": 8,
 		"on-click": "lofi click",

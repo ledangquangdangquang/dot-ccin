@@ -1,6 +1,8 @@
 // Task list + pomodoro timer TUI, and the i3status-rust block helpers.
 // `pomodoro-task` opens the TUI, `show` prints the bar text (and advances the timer),
-// `done` finishes the doing task, `timer` starts/pauses/resumes the timer.
+// `done` finishes the doing task and stops the timer, `stop` stops (resets) the timer,
+// `timer` starts/pauses/resumes the timer,
+// `start N` makes the N-th (0-based) todo task the doing one and starts/resumes the timer (quickshell dashboard).
 // Storage: ~/.cache/pomodoro-tasks, one "state<TAB>name<TAB>pomodoros" per line (state: todo|doing|done);
 // ~/.cache/pomodoro-timer, "work|break<TAB>run|pause<TAB>end epoch (run) or seconds left (pause)".
 
@@ -253,9 +255,26 @@ fn main() -> io::Result<()> {
         Some("done") => {
             let mut tasks = load();
             tasks.iter_mut().filter(|t| t.state == State::Doing).for_each(|t| t.state = State::Done);
-            save(&tasks)
+            save(&tasks)?;
+            // finishing the task ends its session
+            Timer::save(None)
         }
+        Some("stop") => Timer::save(None),
         Some("timer") => toggle_timer(),
+        Some("start") => {
+            let mut tasks = load();
+            let Some(n) = env::args().nth(2).and_then(|n| n.parse::<usize>().ok()) else { return Ok(()) };
+            let Some(i) = tasks.iter().enumerate().filter(|(_, t)| t.state == State::Todo).nth(n).map(|(i, _)| i) else {
+                return Ok(());
+            };
+            tasks.iter_mut().filter(|t| t.state == State::Doing).for_each(|t| t.state = State::Todo);
+            tasks[i].state = State::Doing;
+            save(&tasks)?;
+            match Timer::load() {
+                Some(t) if t.running => Ok(()),
+                _ => toggle_timer(),
+            }
+        }
         _ => {
             let mut terminal = ratatui::init();
             let result = App::default().run(&mut terminal);

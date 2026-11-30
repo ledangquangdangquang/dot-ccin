@@ -1,0 +1,9 @@
+#!/bin/sh
+# CPU (0.4s sample), RAM, GPU and / usage in percent, plus free disk in GiB, as JSON
+cpu=$({ head -1 /proc/stat; sleep 0.4; head -1 /proc/stat; } | awk '{
+  t = 0; for (i = 2; i <= NF; i++) t += $i; idle = $5 + $6
+  if (NR == 1) { t1 = t; i1 = idle } else printf "%d", (t > t1) ? 100 * (1 - (idle - i1) / (t - t1)) : 0 }')
+ram=$(awk '/^MemTotal/ { t = $2 } /^MemAvailable/ { a = $2 } END { printf "%d", 100 * (t - a) / t }' /proc/meminfo)
+gpu=$(nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits 2>/dev/null | head -1)
+set -- $(df -B1 --output=avail,pcent / | tail -1)
+printf '{"cpu":%d,"ram":%d,"gpu":%d,"disk":%d,"free":%d}\n' "$cpu" "$ram" "${gpu:-0}" "${2%\%}" "$(($1 / 1073741824))"

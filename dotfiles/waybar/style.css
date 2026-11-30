@@ -87,40 +87,6 @@ box:hover > #custom-user { /* https://github.com/Alexays/Waybar/issues/5459 */
 
 /* Center modules */
 
-#temperature {
-	background-color: @m_bg_1;
-}
-#temperature.critical {
-	color: @m_critical;
-}
-
-#memory {
-	background-color: @m_bg_2;
-}
-#memory.warning {
-	color: @m_warning;
-}
-#memory.critical {
-	color: @m_critical;
-}
-
-#cpu {
-	background-color: @m_bg_3;
-}
-#cpu.warning {
-	color: @m_warning;
-}
-#cpu.critical {
-	color: @m_critical;
-}
-
-#idle_inhibitor {
-	background-color: @m_bg_3;
-}
-#idle_inhibitor:hover,
-#idle_inhibitor.deactivated {
-	color: @m_fg_alt;
-}
 #clock.time {
 	padding: 0 4px;
 	font-weight: bold;
@@ -128,35 +94,17 @@ box:hover > #custom-user { /* https://github.com/Alexays/Waybar/issues/5459 */
 	color: @m_bg_0;
 }
 
-#clock.date {
-	padding-left: 6px;
-	background-color: @m_bg_2;
-}
-#clock.date:hover {
-	color: @m_fg_alt;
-}
-
 #network {
-	padding: 0 6px 0 4px;
-	background-color: @m_bg_1;
+	padding: 0 6px 0 8px;
 }
 #network:hover {
 	color: @m_fg_alt;
 }
 #bluetooth {
 	padding: 0 4px;
-	background-color: @m_bg_1;
 }
 #bluetooth:hover {
 	color: @m_fg_alt;
-}
-#custom-gpu {
-	background-color: @m_bg_3;
-}
-/* hardware drawer: one segment colour */
-#hardware #temperature,
-#hardware #memory {
-	background-color: @m_bg_3;
 }
 
 /* Right modules */

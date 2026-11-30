@@ -1,0 +1,37 @@
+#!/bin/bash
+# `lofi status` (modules/lofi) as JSON: its leading glyph is the state (play/pause, plus a loop glyph),
+# plus the track list (~/Music/Lofi, same as lofi's) and the playing file from mpv's IPC socket
+s=$(lofi status)
+case "$s" in
+  $'\xef\x81\x8b'*) state=play ;;
+  $'\xef\x81\x8c'*) state=pause ;;
+  *) state=stop ;;
+esac
+loop=false
+[[ $s == *$'\xef\x80\x9e'* ]] && loop=true
+title=${s#* }
+$loop && title=${title#* }
+path=""
+if [ "$state" != stop ]; then
+  path=$(python3 -I -c '
+import json, socket, sys
+s = socket.socket(socket.AF_UNIX)
+s.settimeout(1)
+s.connect(sys.argv[1])
+s.sendall(b"{\"command\": [\"get_property\", \"path\"]}\n")
+buf = b""
+while chunk := s.recv(4096):
+    buf += chunk
+    for line in buf.split(b"\n"):
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        if "data" in d:
+            print(d["data"])
+            sys.exit()
+' "${XDG_RUNTIME_DIR:-/tmp}/lofi-mpv.sock" 2>/dev/null)
+fi
+find "$HOME/Music/Lofi" -maxdepth 1 -type f 2>/dev/null | sort |
+  jq -Rnc --arg state "$state" --argjson loop "$loop" --arg title "$title" --arg path "$path" \
+    '{$state, $loop, $title, $path, tracks: [inputs]}'
