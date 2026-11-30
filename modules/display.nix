@@ -1,9 +1,12 @@
 {
+  config,
+  lib,
   pkgs,
   menu,
   hostMain,
   ...
 }: let
+  gpuLinks = lib.imap0 (i: _: "gpu${toString i}") hostMain.hyprGpus;
   baseInputs = with pkgs; [
     coreutils
     feh
@@ -221,11 +224,21 @@ in {
     displayMenu
   ];
 
-  # Included by dotfiles/i3/config; keeps machine-specific values in flake.nix
-  xdg.configFile."i3/host.conf".text = ''
-    exec --no-startup-id xrandr | grep -q '^${hostMain.xrandrOutput} connected' && xrandr ${hostMain.xrandrLayout}
-  '';
-  # Sourced by dotfiles/hypr/hyprland.conf; Wayland names outputs differently (HDMI-A-1)
-  xdg.configFile."hypr/host.conf".text = hostMain.hyprHost;
-  xdg.configFile."kanshi/config".text = hostMain.kanshi;
+  xdg.configFile =
+    {
+      # Included by dotfiles/i3/config; keeps machine-specific values in flake.nix
+      "i3/host.conf".text = ''
+        exec --no-startup-id xrandr | grep -q '^${hostMain.xrandrOutput} connected' && xrandr ${hostMain.xrandrLayout}
+      '';
+      # Sourced by dotfiles/hypr/hyprland.conf; Wayland names outputs differently (HDMI-A-1)
+      "hypr/host.conf".text = "env = AQ_DRM_DEVICES,${lib.concatMapStringsSep ":" (n: "${config.xdg.configHome}/hypr/${n}") gpuLinks}\n";
+      "kanshi/config".text = hostMain.kanshi;
+    }
+    # AQ_DRM_DEVICES splits on ':', so by-path names (with colons) go through ~/.config/hypr/gpu<N> links
+    // lib.listToAttrs (lib.zipListsWith (n: pci: {
+        name = "hypr/${n}";
+        value.source = config.lib.file.mkOutOfStoreSymlink "/dev/dri/by-path/${pci}-card";
+      })
+      gpuLinks
+      hostMain.hyprGpus);
 }
