@@ -136,7 +136,7 @@ curl -fsSLo /tmp/look.deb "$url" && sudo apt install -y /tmp/look.deb
 
 Log out, pick **Hyprland** on the GDM login screen.
 
-NVIDIA laptop (Intel + NVIDIA, HDMI wired to NVIDIA): `hostMain.hyprHost` in `flake.nix` makes NVIDIA the render GPU (`AQ_DRM_DEVICES`). Check the card numbers match, else Hyprland won't start:
+NVIDIA laptop (Intel + NVIDIA, HDMI wired to NVIDIA): `hostMain.hyprGpus` in `flake.nix` (PCI addresses, NVIDIA first) makes NVIDIA the render GPU (`AQ_DRM_DEVICES` via `~/.config/hypr/gpu<N>` links). Check the addresses match, else Hyprland won't start:
 
 ```bash
 ls -l /dev/dri/by-path/   # pci-0000:01:00.0-card is NVIDIA, pci-0000:00:02.0-card is Intel

@@ -17,6 +17,12 @@
     "/var/lib/flatpak/exports/share"
   ];
 
+  # gdm-wayland-session (Hyprland) skips ~/.profile and only gets environment.d, so Nix apps need PATH here;
+  # sorts after Ubuntu's 99-environment.conf (/etc/environment), which resets PATH
+  xdg.configFile."environment.d/999-nix-path.conf".text = ''
+    PATH=${config.home.profileDirectory}/bin:/nix/var/nix/profiles/default/bin:''${PATH}
+  '';
+
   # GLib (Terminal=true apps like nvim.desktop) tries xdg-terminal-exec first, else Ubuntu's broken gnome-terminal
   home.packages = [pkgs.xdg-terminal-exec];
   xdg.configFile."xdg-terminals.list" = {

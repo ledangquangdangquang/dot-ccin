@@ -103,7 +103,7 @@ if $hyprland; then
     sudo apt install -y "$tmp/look.deb"
     rm -rf "$tmp"
   fi
-  echo "NVIDIA laptops: check AQ_DRM_DEVICES in hostMain.hyprHost matches ls -l /dev/dri/by-path/ (INSTALL.md step 7)"
+  echo "NVIDIA laptops: check hostMain.hyprGpus matches ls -l /dev/dri/by-path/ (INSTALL.md step 7)"
 fi
 
 step "Done"
