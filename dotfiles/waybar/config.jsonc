@@ -1,5 +1,5 @@
 // Hyprland bar: mechabar (https://github.com/sejjy/mechabar, MIT, see LICENSE.mechabar)
-// rewired to this repo's commands; signals: 8 = lofi
+// rewired to this repo's commands; signals: 8 = lofi, 9 = screenrec
 {
 	"mode": "dock",
 	"position": "top",
@@ -27,6 +27,7 @@
 	],
 
 	"modules-right": [
+		"custom/screenrec",
 		"custom/pomodoro",
 		"custom/lofi",
 		"mpris",

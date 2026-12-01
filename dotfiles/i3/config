@@ -64,6 +64,9 @@ bindsym $mod+Escape exec --no-startup-id loginctl lock-session
 # Basic keybindings
 # Launch alacritty terminal
 bindsym $mod+Return exec --no-startup-id alacritty
+# Drop-down terminal (scratchpad, keeps its shell)
+bindsym $mod+grave exec --no-startup-id dropterm
+for_window [class="^dropterm$"] floating enable, resize set 75 ppt 60 ppt, move scratchpad, scratchpad show, move position center
 # Launch Nautilus file manager
 # bindsym $mod+e exec alacritty -e zsh -ic spf
 # bindsym $mod+e exec nautilus
@@ -99,8 +102,16 @@ bindsym Ctrl+F8 exec --no-startup-id screenshot copy
 bindsym Mod1+F8 exec --no-startup-id screenshot ocr
 # app menus (firefox dropdowns...) grab the keyboard so F8 is dead while open: press this, then open the menu within 3s
 bindsym $mod+F8 exec --no-startup-id screenshot full 3
+# Record a region (press again to stop): mp4 / gif
+bindsym $mod+Shift+F8 exec --no-startup-id screenrec mp4
+bindsym $mod+Ctrl+F8 exec --no-startup-id screenrec gif
 # Toggle 4000K night light
 bindsym F9 exec --no-startup-id ~/.config/i3/fkeys-media.sh F9 system-control night-light
+# Night light warmer / cooler (500K steps)
+bindsym Shift+F9 exec --no-startup-id system-control night-warmer
+bindsym Ctrl+F9 exec --no-startup-id system-control night-cooler
+# Airplane mode (rfkill all radios)
+bindsym $mod+F10 exec --no-startup-id system-control airplane
 # Wallpaper picker
 bindsym $mod+p exec --no-startup-id wallpaper-menu
 # Display management

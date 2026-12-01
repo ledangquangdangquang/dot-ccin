@@ -120,6 +120,13 @@ box:hover > #custom-user { /* https://github.com/Alexays/Waybar/issues/5459 */
 #privacy {
 	padding: 0 6px 0 12px;
 }
+#custom-screenrec {
+	margin: 0 6px;
+	padding: 0 8px;
+	border-radius: 6px;
+	background-color: @m_critical;
+	color: @m_bg_0;
+}
 /* mic/screen-share in use: red pill */
 #privacy-item {
 	padding: 0 6px;
