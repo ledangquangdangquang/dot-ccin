@@ -1,4 +1,8 @@
-{pkgs, ...}: let
+{
+  pkgs,
+  menu,
+  ...
+}: let
   screenshot = pkgs.writeShellApplication {
     name = "screenshot";
     runtimeInputs = with pkgs; [
@@ -73,11 +77,66 @@
       esac
     '';
   };
+  # screenrec [mp4|gif]: pick a region and record it; run again (either mode) to stop
+  screenrec = pkgs.writeShellApplication {
+    name = "screenrec";
+    runtimeInputs = with pkgs; [coreutils libnotify procps ffmpeg slop slurp wf-recorder];
+    text = ''
+      mode="''${1:-mp4}"
+      pidfile="''${XDG_RUNTIME_DIR:-/tmp}/screenrec.pid"
+      # name filter: a stale pidfile must not signal an unrelated process
+      if [ -s "$pidfile" ] && pkill -INT -F "$pidfile" -x 'wf-recorder|ffmpeg'; then
+        exit 0
+      fi
+      dir="$HOME/Videos/Screencasts"
+      mkdir -p "$dir"
+      base="$dir/Screencast-$(date +'%Y-%m-%d_%H-%M-%S')"
+      # libx264 needs even width/height
+      even="scale=trunc(iw/2)*2:trunc(ih/2)*2"
+      if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+        region="$(slurp)" || exit 0
+        wf-recorder -y -g "$region" -F "$even" -f "$base.mp4" >/dev/null 2>&1 &
+      else
+        read -r w h x y < <(slop -f '%w %h %x %y') || exit 0
+        ffmpeg -y -loglevel error -f x11grab -framerate 30 -video_size "''${w}x$h" -i "$DISPLAY+$x,$y" \
+          -vf "$even" -c:v libx264 -preset ultrafast -pix_fmt yuv420p "$base.mp4" &
+      fi
+      pid=$!
+      echo "$pid" >"$pidfile"
+      pkill -RTMIN+9 waybar || true
+      notify-send -a Screenrec -t 2000 -h string:x-dunst-stack-tag:screenrec \
+        "Recording ($mode)" "Press the same key again to stop"
+      wait "$pid" || true
+      rm -f "$pidfile"
+      pkill -RTMIN+9 waybar || true
+      out="$base.mp4"
+      if [ "$mode" = gif ]; then
+        ffmpeg -y -loglevel error -i "$base.mp4" \
+          -vf "fps=15,scale='min(iw,960)':-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse" "$base.gif"
+        rm -f "$base.mp4"
+        out="$base.gif"
+      fi
+      notify-send -a Screenrec -t 4000 -h string:x-dunst-stack-tag:screenrec "Recording saved" "$out"
+    '';
+  };
+
+  # Hyprland: pick a color in the chosen format, copy it
+  colorPick = pkgs.writeShellApplication {
+    name = "color-pick";
+    runtimeInputs = [menu pkgs.coreutils pkgs.hyprpicker];
+    text = ''
+      fmt="$(printf '%s\n' hex rgb hsl hsv cmyk | menu --prompt=format --lines=5 --width=20)" || exit 0
+      sleep 0.2 # let rofi close before the picker freezes the screen
+      exec hyprpicker -f "$fmt" -a -n
+    '';
+  };
 in {
   home.packages = with pkgs; [
     maim
     satty
     screenshot
+    screenrec
+    colorPick
     xclip
   ];
 }

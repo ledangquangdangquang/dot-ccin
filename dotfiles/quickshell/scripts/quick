@@ -1,0 +1,44 @@
+#!/bin/sh
+# Quick settings for the power dropdown (Power.qml)
+#   quick                         state as JSON
+#   quick wifi|bt|profile|ime     toggle Wi-Fi / Bluetooth / cycle power profile / Vietnamese input
+r="${XDG_RUNTIME_DIR:-/tmp}"
+
+case "${1:-}" in
+  wifi)
+    [ "$(nmcli -t -f WIFI radio)" = enabled ] && exec nmcli radio wifi off
+    rfkill unblock wifi
+    exec nmcli radio wifi on ;;
+  bt)
+    bluetoothctl show | grep -q 'Powered: yes' && exec bluetoothctl power off
+    rfkill unblock bluetooth
+    exec bluetoothctl power on ;;
+  profile)
+    cur=$(powerprofilesctl get)
+    # next listed profile after the current one, wrapping around
+    next=$(powerprofilesctl list | sed -n 's/^[* ]*\([a-z-]*\):$/\1/p' | awk -v c="$cur" '{ p[NR] = $0; if ($0 == c) i = NR } END { print p[i % NR + 1] }')
+    exec powerprofilesctl set "$next" ;;
+  ime)
+    exec fcitx5-remote -t ;;
+esac
+
+bat=$(cat /sys/class/power_supply/BAT*/capacity 2>/dev/null | head -1)
+batst=$(cat /sys/class/power_supply/BAT*/status 2>/dev/null | head -1)
+vol=$(pactl get-sink-volume @DEFAULT_SINK@ 2>/dev/null | awk 'match($0, /[0-9]+%/) { print substr($0, RSTART, RLENGTH - 1); exit }')
+pactl get-sink-mute @DEFAULT_SINK@ 2>/dev/null | grep -q yes && mute=true || mute=false
+bright=$(brightnessctl -m 2>/dev/null | cut -d, -f4 | tr -d %)
+[ "$(nmcli -t -f WIFI radio)" = enabled ] && wifi=true || wifi=false
+ssid=$(nmcli -t -f TYPE,STATE,CONNECTION dev | sed -n 's/^wifi:connected://p' | head -1)
+bluetoothctl show | grep -q 'Powered: yes' && bt=true || bt=false
+btdev=$(bluetoothctl devices Connected | head -1 | cut -d' ' -f3-)
+rfkill -n -o SOFT list | grep -q '^unblocked' && air=false || air=true
+night=$(cat "$r/night-light" 2>/dev/null) && night=${night:-4000}
+[ "$(dunstctl is-paused 2>/dev/null)" = true ] && dnd=true || dnd=false
+[ -e "$r/grayscale" ] && gray=true || gray=false
+[ "$(fcitx5-remote 2>/dev/null)" = 2 ] && ime=true || ime=false
+
+jq -nc --arg bat "${bat:-}" --arg batst "${batst:-}" --argjson vol "${vol:-0}" --argjson mute "$mute" \
+  --argjson bright "${bright:-0}" --argjson wifi "$wifi" --arg ssid "$ssid" --argjson bt "$bt" --arg btdev "$btdev" \
+  --arg profile "$(powerprofilesctl get 2>/dev/null)" --argjson air "$air" --arg night "${night:-}" \
+  --argjson dnd "$dnd" --argjson gray "$gray" --argjson ime "$ime" \
+  '{$bat, $batst, $vol, $mute, $bright, $wifi, $ssid, $bt, $btdev, $profile, $air, $night, $dnd, $gray, $ime}'

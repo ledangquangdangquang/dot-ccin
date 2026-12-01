@@ -112,6 +112,7 @@
       dunst
       gammastep
       gawk
+      gnugrep
       jq
       libnotify
       procps
@@ -221,45 +222,54 @@
             --hint="string:x-canonical-private-synchronous:caps-lock" \
             --icon="$icon" "Caps Lock" "$state"
           ;;
-        night-light)
+        night-light | night-warmer | night-cooler)
+          # state file holds the current temperature (empty/missing = off)
           state_file="''${XDG_RUNTIME_DIR:-/tmp}/night-light"
+          cur="$(cat "$state_file" 2>/dev/null || true)"
+          case "$1" in
+            night-light) if [[ -e "$state_file" ]]; then t=off; else t=4000; fi ;;
+            night-warmer) t=$((''${cur:-4500} - 500)); t=$((t < 2500 ? 2500 : t)) ;;
+            night-cooler) t=$((''${cur:-3500} + 500)); t=$((t > 6000 ? 6000 : t)) ;;
+          esac
+          hint="string:x-canonical-private-synchronous:night-light"
           # Hyprland: gammastep hangs (no gamma on the NVIDIA output); hyprsunset (exec-once) sets the color matrix
           if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
-            if [[ -e "$state_file" ]]; then
-              rm -f "$state_file"
-              hyprctl hyprsunset identity >/dev/null
-              set -- "Off · 6500K" weather-clear-symbolic
-            else
-              touch "$state_file"
-              hyprctl hyprsunset temperature 4000 >/dev/null
-              set -- "On · 4000K" weather-clear-night-symbolic
-            fi
+            if [[ "$t" == off ]]; then hyprctl hyprsunset identity >/dev/null; else hyprctl hyprsunset temperature "$t" >/dev/null; fi
+          elif [[ "$t" == off ]]; then
+            gammastep -x
+          elif ! gammastep -P -O "$t" 2>/dev/null; then
+            exec notify-send --app-name="System" --urgency=critical --expire-time=3000 --hint="$hint" \
+              --icon=dialog-error-symbolic "Night Light" "Could not change display temperature"
+          fi
+          if [[ "$t" == off ]]; then
+            rm -f "$state_file"
+            set -- "Off · 6500K" weather-clear-symbolic
+          else
+            echo "$t" >"$state_file"
+            set -- "On · ''${t}K" weather-clear-night-symbolic
+          fi
+          if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
             # hardware cursor plane skips screen_shader/CTM: software cursor while grayscale or night light is on
             r="''${XDG_RUNTIME_DIR:-/tmp}"
             if [ -e "$r/grayscale" ] || [ -e "$r/night-light" ]; then sw=1; else sw=0; fi
             hyprctl keyword cursor:no_hardware_cursors "$sw" >/dev/null
-            exec notify-send --app-name="System" --expire-time=1500 \
-              --hint="string:x-canonical-private-synchronous:night-light" \
-              --icon="$2" "Night Light" "$1"
           fi
-          if [[ -e "$state_file" ]]; then
-            rm -f "$state_file"
-            gammastep -x
-            notify-send --app-name="System" --expire-time=1500 \
-              --hint="string:x-canonical-private-synchronous:night-light" \
-              --icon=weather-clear-symbolic "Night Light" "Off · 6500K"
+          # OSD bar = warmth: 6500K (off) → 0%, 2500K → 100%
+          k="''${t/off/6500}"
+          notify_level night-light "$2" "Night Light" $(((6500 - k) / 40)) "$1"
+          ;;
+        airplane)
+          # any radio still unblocked → block all; otherwise unblock all
+          if rfkill -n -o SOFT list | grep -q '^unblocked'; then
+            rfkill block all
+            set -- "On · Wi-Fi and Bluetooth off" airplane-mode-symbolic
           else
-            if gammastep -O 4000 2>/dev/null; then
-              touch "$state_file"
-              notify-send --app-name="System" --expire-time=1500 \
-                --hint="string:x-canonical-private-synchronous:night-light" \
-                --icon=weather-clear-night-symbolic "Night Light" "On · 4000K"
-            else
-              notify-send --app-name="System" --urgency=critical --expire-time=3000 \
-                --hint="string:x-canonical-private-synchronous:night-light" \
-                --icon=dialog-error-symbolic "Night Light" "Could not change display temperature"
-            fi
+            rfkill unblock all
+            set -- "Off" network-wireless-symbolic
           fi
+          notify-send --app-name="System" --expire-time=1500 \
+            --hint="string:x-canonical-private-synchronous:airplane" \
+            --icon="$2" "Airplane Mode" "$1"
           ;;
         dnd)
           if [[ "$(dunstctl is-paused)" == true ]]; then
@@ -277,7 +287,7 @@
             --icon="$icon" "Notifications" "$state"
           ;;
         *)
-          echo "Usage: system-control {brightness-up|brightness-down|brightness-set N|volume-up|volume-down|volume-mute|caps-lock|night-light|dnd}" >&2
+          echo "Usage: system-control {brightness-up|brightness-down|brightness-set N|volume-up|volume-down|volume-mute|caps-lock|night-light|night-warmer|night-cooler|airplane|dnd}" >&2
           exit 2
           ;;
       esac

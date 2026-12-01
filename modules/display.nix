@@ -212,10 +212,32 @@
       WINIT_X11_SCALE_FACTOR=1 exec popup-toggle "$class" alacritty --class "$class" -o font.size=15 "''${size[@]}" -e "$@"
     '';
   };
+
+  # Drop-down terminal: hidden (not closed) on toggle, so the shell keeps its state.
+  # Hyprland: special workspace "dropterm"; i3: scratchpad (rules in hyprland.conf / i3 config)
+  dropTerm = pkgs.writeShellApplication {
+    runtimeInputs = [pkgs.jq];
+    name = "dropterm";
+    text = ''
+      export WINIT_X11_SCALE_FACTOR=1
+      if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+        hyprctl dispatch togglespecialworkspace dropterm >/dev/null
+        if ! hyprctl clients -j | jq -e 'any(.[]; .class == "dropterm")' >/dev/null; then
+          exec alacritty --class dropterm
+        fi
+        exit 0
+      fi
+      if ! i3-msg -t get_tree | jq -e 'any(.. | .window_properties?.class? // empty; . == "dropterm")' >/dev/null; then
+        exec alacritty --class dropterm
+      fi
+      exec i3-msg '[class="^dropterm$"] scratchpad show, move position center' >/dev/null
+    '';
+  };
 in {
   home.packages = [
     popupToggle
     floatTerm
+    dropTerm
     connectedOutputs
     setPrimary
     extendScript

@@ -40,6 +40,14 @@
 		"on-click-middle": "pomodoro-task timer",
 		"on-click-right": "pomodoro-task done"
 	},
+	// shown only while screenrec runs; click stops it
+	"custom/screenrec": {
+		"exec": "[ -e \"$XDG_RUNTIME_DIR/screenrec.pid\" ] && echo '󰑊 REC' || true",
+		"interval": 5,
+		"signal": 9,
+		"on-click": "screenrec",
+		"tooltip-format": "Recording (click to stop)"
+	},
 	"custom/lofi": {
 		"exec": "lofi status | grep -v ' Lofi$'",
 		"interval": 5,
