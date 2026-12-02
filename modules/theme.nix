@@ -218,7 +218,7 @@
   # theme-switch [FLAVOR]: no argument opens a picker; `apply` re-copies the current flavor (activation)
   themeSwitch = pkgs.writeShellApplication {
     name = "theme-switch";
-    runtimeInputs = [menu pkgs.coreutils pkgs.dunst pkgs.libnotify pkgs.procps pkgs.xrdb];
+    runtimeInputs = [menu pkgs.coreutils pkgs.diffutils pkgs.dunst pkgs.libnotify pkgs.procps pkgs.xrdb];
     text = ''
       src="${config.xdg.dataHome}/ccin-theme"
       dest="${themeDir}"
@@ -237,8 +237,13 @@
       fi
       mkdir -p "$dest"
       # write in place (not ln/mv): inotify watchers (alacritty, quickshell) see the change
+      # unchanged files are skipped and the rest replaced atomically: Hyprland auto-reloads a sourced file
+      # the moment it is truncated and would lose every $color
       for f in "$src/$flavor"/*; do
-        cat "$f" >"$dest/''${f##*/}"
+        out="$dest/''${f##*/}"
+        cmp -s "$f" "$out" && continue
+        cat "$f" >"$out.tmp"
+        mv -f "$out.tmp" "$out"
       done
       echo "$flavor" >"$dest/flavor"
       [ "$quiet" = 1 ] && exit 0
