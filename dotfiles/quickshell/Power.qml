@@ -135,7 +135,7 @@ Rectangle {
                 value: root.q.bright ?? 0
                 accent: Theme.yellow
                 // keep a dim floor: 0% turns the panel black
-                onMoved: v => root.run(["brightnessctl", "-q", "set", Math.max(1, v) + "%"])
+                onMoved: v => root.run([root.scripts + "quick", "bright", Math.max(1, v)])
             }
             Item { implicitWidth: 34 }
         }
