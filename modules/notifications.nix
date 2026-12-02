@@ -347,7 +347,6 @@ in {
         follow = "mouse";
         icon_position = "left";
         frame_width = 2;
-        frame_color = "#89b4fa";
         separator_color = "frame";
         font = "FiraCode Nerd Font Mono 14";
         transparency = 10;
@@ -360,20 +359,14 @@ in {
         override_pause_level = 100;
       };
       urgency_low = {
-        background = "#1e1e2e";
-        foreground = "#cdd6f4";
         timeout = 4;
         script = "${notification-sound}/bin/notification-sound";
       };
       urgency_normal = {
-        background = "#1e1e2e";
-        foreground = "#cdd6f4";
         timeout = 8;
         script = "${notification-sound}/bin/notification-sound";
       };
       urgency_critical = {
-        background = "#1e1e2e";
-        foreground = "#cdd6f4";
         timeout = 0;
         script = "${notification-sound}/bin/notification-sound";
       };

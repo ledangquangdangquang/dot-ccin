@@ -6,6 +6,6 @@ rofi \
 	-p "Shortcuts (Esc to close) > " \
 	-lines 25 \
 	-width 64 \
-	-theme "$HOME/.config/rofi/catppuccin-mocha.rasi" \
+	-theme "$HOME/.config/rofi/catppuccin.rasi" \
 	<"$HOME/.config/i3/keyshortcuts.txt" \
 	>/dev/null
