@@ -406,32 +406,20 @@
   .colophon .rule-double {
     margin-bottom: var(--space-sm);
   }
+  /* bookmarks under the masthead name */
   .index {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: var(--space-2xs) var(--space-md);
+    padding-bottom: var(--space-xs);
+    color: var(--color-ink-3);
+    font-size: var(--text-sm);
   }
   .index a {
     display: inline-block;
     padding: var(--space-2xs) 0;
     white-space: nowrap;
-  }
-  .index kbd {
-    display: inline-block;
-    min-width: 1.4em;
-    margin-right: var(--space-2xs);
-    border: var(--rule-hair) solid var(--color-rule);
-    border-radius: 3px;
-    color: var(--color-ink);
-    font-family: var(--font-body);
-    font-size: var(--text-xs);
-    font-weight: 700;
-    line-height: 1.5;
-    text-align: center;
-  }
-  .index a:hover kbd {
-    border-color: var(--color-accent);
-    color: var(--color-accent);
   }
   .fine {
     display: flex;
@@ -516,546 +504,27 @@
 </style>
 
 <script type="module">
-  /** @type {AppConfig} */
-  const CONFIG = {
-    commandPathDelimiter: '/',
-    commandSearchDelimiter: ' ',
-    defaultSearchTemplate: 'https://www.google.com/search?q={}',
-    openLinksInNewTab: false,
-    suggestionLimit: 4,
-  };
-
-  // named entries appear in the colophon index, in insertion order. suggestions are curated.
-  /** @type {Map<string, Command>} */
+  // bookmarks under the masthead name, in order
   // prettier-ignore
-  const COMMANDS = new Map([
-    ['a', { name: 'AI', suggestions: ['a/chatgpt', 'a/gemini', 'a/deepseek', 'a/notebooklm'], url: 'https://claude.ai/new' }],
-    ['a/chatgpt', { url: 'https://chatgpt.com/' }],
-    ['a/gemini', { url: 'https://gemini.google.com/app' }],
-    ['a/deepseek', { url: 'https://chat.deepseek.com/' }],
-    ['a/notebooklm', { url: 'https://notebooklm.google.com/' }],
-    ['d', { name: 'Discord', url: 'https://discord.com/channels/@me' }],
-    ['e', { name: 'Shopee', searchTemplate: '/search?keyword={}', url: 'https://shopee.vn/user/purchase' }],
-    ['g', { name: 'GitHub', searchTemplate: '/search?q={}', suggestions: ['g/trending', 'g/trendshift'], url: 'https://github.com' }],
-    ['g/trendshift', { url: 'https://trendshift.io/' }],
-    ['h', { name: 'HUST', suggestions: ['h/sis', 'h/ctt', 'h/tkb', 'h/ctsv'], url: 'https://student.hust.edu.vn/learn/timetable' }],
-    ['h/sis', { url: 'https://ctt-sis.hust.edu.vn/Students/StudentCheckInputGradeTerm.aspx' }],
-    ['h/ctt', { url: 'https://ctt.hust.edu.vn/Services' }],
-    ['h/tkb', { url: 'https://hungitb.github.io/tkb-hust/' }],
-    ['h/ctsv', { url: 'https://ctsv.hust.edu.vn/#/danh-sach-su-kien' }],
-    ['k', { name: 'MATLAB', url: 'https://matlab.mathworks.com/' }],
-    ['l', { name: 'Local', suggestions: ['l/dsh'], url: 'http://127.0.0.1:8787/' }],
-    ['l/dsh', { url: 'http://127.0.0.1:3080/' }],
-    ['m', { name: 'Messenger', url: 'https://www.messenger.com/' }],
-    ['n', { name: 'News', suggestions: ['n/hellogithub', 'n/vnlf', 'n/steamdb'], url: 'https://vnexpress.net/khoa-hoc-cong-nghe' }],
-    ['n/hellogithub', { url: 'https://hellogithub.com/en' }],
-    ['n/vnlf', { url: 'https://vietnamlinuxfamily.net/' }],
-    ['n/steamdb', { url: 'https://steamdb.info/' }],
-    ['o', { name: 'Overleaf', url: 'https://www.overleaf.com/project' }],
-    ['r', { name: 'Translate', searchTemplate: '/?sl=en&tl=vi&text={}&op=translate', url: 'https://translate.google.com/?hl=vi&sl=en&tl=vi&op=translate' }],
-    ['s', { name: 'Spotify', searchTemplate: '/search/{}', suggestions: ['s/soundcloud'], url: 'https://open.spotify.com/' }],
-    ['s/soundcloud', { url: 'https://soundcloud.com/discover' }],
-    ['t', { name: 'Teams', suggestions: ['t/outlook'], url: 'https://teams.microsoft.com/v2/' }],
-    ['t/outlook', { url: 'https://outlook.office365.com/mail/' }],
-    ['w', { name: 'WiFi', url: 'http://127.0.0.1:8765/' }],
-    ['x', { name: 'X', searchTemplate: '/search?q={}', url: 'https://x.com/explore/tabs/trending' }],
-    ['y', { name: 'YouTube', searchTemplate: '/results?search_query={}', suggestions: ['y/channels', 'y/lofi'], url: 'https://www.youtube.com/feed/subscriptions' }],
-    ['y/channels', { url: 'https://www.youtube.com/feed/channels' }],
-    ['y/lofi', { url: 'https://www.youtube.com/watch?v=X4VbdwhkE10' }],
-    ['z', { name: 'Zalo', url: 'https://chat.zalo.me/' }],
-  ]);
-
-  /**
-   * @typedef {object} AppConfig
-   * @property {string} commandPathDelimiter
-   * @property {string} commandSearchDelimiter
-   * @property {string} defaultSearchTemplate
-   * @property {boolean} openLinksInNewTab
-   * @property {number} suggestionLimit
-   */
-
-  /**
-   * @typedef {object} Command
-   * @property {string} url
-   * @property {string=} name
-   * @property {string=} searchTemplate
-   * @property {string[]=} suggestions
-   */
-
-  /**
-   * @typedef {object} ParsedQuery
-   * @property {string} query
-   * @property {string} url
-   * @property {string=} key
-   * @property {string=} path
-   * @property {string=} search
-   * @property {string=} splitBy
-   */
-
-  /**
-   * @param {string} id
-   * @returns {HTMLTemplateElement}
-   */
-  function getTemplate(id) {
-    const template = document.getElementById(id);
-
-    if (!(template instanceof HTMLTemplateElement)) {
-      throw new Error(`Template #${id} not found`);
-    }
-
-    return template;
-  }
-
-  const TEMPLATES = {
-    match: getTemplate('match-template'),
-    search: getTemplate('search-template'),
-    suggestion: getTemplate('suggestion-template'),
-  };
-
-  /**
-   * @param {string} value
-   * @returns {string}
-   */
-  function escapeRegexCharacters(value) {
-    return value.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
-  }
-
-  /**
-   * @param {string} template
-   * @param {string} search
-   * @returns {string}
-   */
-  function formatSearchUrl(template, search) {
-    return template.replace(/{}/g, encodeURIComponent(search));
-  }
-
-  /**
-   * @param {string} value
-   * @returns {boolean}
-   */
-  function hasProtocol(value) {
-    return /^[a-zA-Z]+:\/\//i.test(value);
-  }
-
-  /**
-   * @param {string} value
-   * @returns {boolean}
-   */
-  function isUrl(value) {
-    return /^((https?:\/\/)?[\w-]+(\.[\w-]+)+\.?(:\d+)?(\/\S*)?)$/i.test(value);
-  }
-
-  /**
-   * @param {string} value
-   * @param {string} delimiter
-   * @returns {[string, string?]}
-   */
-  function splitOnce(value, delimiter) {
-    const delimiterIndex = value.indexOf(delimiter);
-
-    if (delimiterIndex === -1) return [value];
-
-    return [
-      value.slice(0, delimiterIndex),
-      value.slice(delimiterIndex + delimiter.length),
-    ];
-  }
-
-  /**
-   * @param {string} raw
-   * @param {Map<string, Command>} commands
-   * @param {AppConfig} config
-   * @returns {ParsedQuery}
-   */
-  function parseQuery(raw, commands, config) {
-    const query = raw.trim();
-
-    if (isUrl(query)) {
-      const url = hasProtocol(query) ? query : `https://${query}`;
-      return { query, url };
-    }
-
-    if (commands.has(query)) {
-      const { url } = commands.get(query);
-      return { key: query, query, url };
-    }
-
-    let splitBy = config.commandSearchDelimiter;
-    const [searchKey, rawSearch] = splitOnce(query, splitBy);
-
-    if (commands.has(searchKey)) {
-      const command = commands.get(searchKey);
-      const template = new URL(command.searchTemplate ?? '', command.url);
-      const search = rawSearch.trim();
-      const url = formatSearchUrl(decodeURI(template.href), search);
-      return { key: searchKey, query, search, splitBy, url };
-    }
-
-    splitBy = config.commandPathDelimiter;
-    const [pathKey, path] = splitOnce(query, splitBy);
-
-    if (commands.has(pathKey)) {
-      const command = commands.get(pathKey);
-      const url = `${new URL(command.url).origin}/${path}`;
-      return { key: pathKey, path, query, splitBy, url };
-    }
-
-    const url = formatSearchUrl(config.defaultSearchTemplate, query);
-    return { query, search: query, url };
-  }
-
-  /**
-   * @param {ParsedQuery} parsedQuery
-   * @param {Map<string, Command>} commands
-   * @param {AppConfig} config
-   * @returns {string[]}
-   */
-  function collectLocalSuggestions(parsedQuery, commands, config) {
-    const parentKey = parsedQuery.query.split(config.commandPathDelimiter)[0];
-    const exactMatch = commands.has(parsedQuery.query);
-    let suggestions = [
-      ...(commands.get(parsedQuery.query)?.suggestions ??
-        commands.get(parentKey)?.suggestions ??
-        []),
-    ];
-
-    if (exactMatch) {
-      suggestions = suggestions.filter((suggestion) =>
-        suggestion.startsWith(parsedQuery.query)
-      );
-    }
-
-    for (const [key, command] of commands.entries()) {
-      if (key !== parsedQuery.query && !suggestions.includes(key)) {
-        if (key.includes(parsedQuery.query)) {
-          suggestions.push(key);
-        }
-      }
-
-      for (const suggestion of command.suggestions ?? []) {
-        if (
-          suggestion !== parsedQuery.query &&
-          !suggestions.includes(suggestion)
-        ) {
-          if (suggestion.includes(parsedQuery.query)) {
-            suggestions.push(suggestion);
-          }
-        }
-      }
-    }
-
-    return suggestions.filter((suggestion) =>
-      suggestion.includes(parsedQuery.query)
-    );
-  }
-
-  /**
-   * @param {string} search
-   * @returns {Promise<string[]>}
-   */
-  function fetchDuckDuckGoSuggestions(search) {
-    return new Promise((resolve) => {
-      window.autocompleteCallback = (response) => {
-        const suggestions = [];
-
-        for (const item of response) {
-          if (item.phrase === search.toLowerCase()) continue;
-          suggestions.push(item.phrase);
-        }
-
-        resolve(suggestions);
-      };
-
-      const script = document.createElement('script');
-      document.querySelector('head').appendChild(script);
-      script.src = `https://duckduckgo.com/ac/?callback=autocompleteCallback&q=${search}`;
-      script.onload = script.remove;
-
-      script.onerror = () => {
-        script.remove();
-        resolve([]);
-      };
-    });
-  }
-
-  class SearchOverlay extends HTMLElement {
-    #dialog;
-    #form;
-    #input;
-    #suggestions;
-    #lastSuggestions = [];
-    #closeController = null;
-    #documentController = null;
-
-    constructor() {
-      super();
-      this.attachShadow({ mode: 'open' });
-      const componentFragment = TEMPLATES.search.content.cloneNode(true);
-      this.#dialog = componentFragment.querySelector('.dialog');
-      this.#form = componentFragment.querySelector('.form');
-      this.#input = componentFragment.querySelector('.input');
-      this.#suggestions = componentFragment.querySelector('.suggestions');
-      this.#form.addEventListener('submit', this.#onSubmit, false);
-      this.#input.addEventListener('input', this.#onInput);
-      this.#suggestions.addEventListener('click', this.#onSuggestionClick);
-      this.shadowRoot.append(componentFragment);
-    }
-
-    connectedCallback() {
-      if (this.#documentController) return;
-
-      this.#documentController = new AbortController();
-      const { signal } = this.#documentController;
-      document.addEventListener('keydown', this.#onKeydown, { signal });
-      document.addEventListener('paste', this.#onPaste, { signal });
-    }
-
-    disconnectedCallback() {
-      this.#documentController?.abort();
-      this.#documentController = null;
-      this.#cancelPendingClose();
-    }
-
-    #cancelPendingClose() {
-      this.#closeController?.abort();
-      this.#closeController = null;
-    }
-
-    #reset() {
-      this.#input.value = '';
-      this.#input.blur();
-      this.#suggestions.innerHTML = '';
-    }
-
-    #prepareOpen() {
-      this.#cancelPendingClose();
-      this.#dialog.show();
-      this.#input.focus();
-    }
-
-    #open() {
-      this.#prepareOpen();
-      requestAnimationFrame(() => this.#dialog.classList.add('visible'));
-    }
-
-    #close() {
-      this.#cancelPendingClose();
-      this.#closeController = new AbortController();
-      this.#dialog.classList.remove('visible');
-      this.#reset();
-
-      this.#dialog.addEventListener(
-        'transitionend',
-        () => {
-          if (!this.#dialog.classList.contains('visible')) {
-            this.#dialog.close();
-          }
-
-          this.#closeController = null;
-        },
-        { once: true, signal: this.#closeController.signal }
-      );
-    }
-
-    #hideImmediately() {
-      this.#cancelPendingClose();
-      this.#reset();
-      this.#dialog.close();
-    }
-
-    #execute(query) {
-      const parsedQuery = parseQuery(query, COMMANDS, CONFIG);
-      if (CONFIG.openLinksInNewTab) window.open(parsedQuery.url, '_blank', 'noopener noreferrer');
-      else location.href = parsedQuery.url;
-      this.#close();
-    }
-
-    #focusNextSuggestion(previous = false) {
-      const activeElement = this.shadowRoot.activeElement;
-      let nextIndex;
-
-      if (activeElement.dataset.index) {
-        const activeIndex = Number(activeElement.dataset.index);
-        nextIndex = previous ? activeIndex - 1 : activeIndex + 1;
-      } else {
-        nextIndex = previous ? this.#suggestions.childElementCount - 1 : 0;
-      }
-
-      const nextItem = this.#suggestions.children[nextIndex];
-      if (nextItem) nextItem.querySelector('.suggestion').focus();
-      else this.#input.focus();
-    }
-
-    #onInput = async () => {
-      const parsedQuery = parseQuery(this.#input.value, COMMANDS, CONFIG);
-
-      if (!parsedQuery.query) {
-        this.#close();
-        return;
-      }
-
-      let suggestions = collectLocalSuggestions(parsedQuery, COMMANDS, CONFIG);
-
-      const suggestionsWithStale = [
-        ...suggestions,
-        ...this.#lastSuggestions.filter((suggestion) =>
-          suggestion.includes(parsedQuery.query)
-        ),
-      ].slice(0, CONFIG.suggestionLimit);
-
-      if (suggestionsWithStale.length) {
-        this.#renderSuggestions(suggestionsWithStale, parsedQuery.query);
-      } else if (!(parsedQuery.search?.length > 1)) {
-        this.#suggestions.innerHTML = '';
-      }
-
-      if (parsedQuery.search?.length > 1) {
-        const results = await fetchDuckDuckGoSuggestions(parsedQuery.search);
-        const currentQuery = parseQuery(this.#input.value, COMMANDS, CONFIG);
-        if (currentQuery.query !== parsedQuery.query) return;
-
-        const duckDuckGoSuggestions = parsedQuery.splitBy
-          ? results.map(
-              (search) => `${parsedQuery.key}${parsedQuery.splitBy}${search}`
-            )
-          : results;
-
-        this.#lastSuggestions = duckDuckGoSuggestions;
-
-        suggestions = [...suggestions, ...duckDuckGoSuggestions].slice(
-          0,
-          CONFIG.suggestionLimit
-        );
-
-        if (suggestions.length) {
-          this.#renderSuggestions(suggestions, parsedQuery.query);
-        } else {
-          this.#suggestions.innerHTML = '';
-        }
-      }
-    };
-
-    #onPaste = (event) => {
-      if (this.#dialog.classList.contains('visible')) return;
-      const text = event.clipboardData?.getData('text');
-      if (!text) return;
-      event.preventDefault();
-      this.#open();
-      this.#input.value = text;
-      this.#onInput();
-    };
-
-    #onKeydown = (event) => {
-      // leave scrolling, link tabbing and browser shortcuts to the page
-      if (
-        !this.#dialog.classList.contains('visible') &&
-        (event.ctrlKey ||
-          event.altKey ||
-          event.metaKey ||
-          /^(Tab|Enter| |Arrow.+|Page.+|Home|End)$/.test(event.key))
-      )
-        return;
-
-      if (!this.#dialog.classList.contains('visible')) {
-        if (event.key === 'Escape') {
-          if (this.#dialog.open) {
-            this.#hideImmediately();
-          }
-
-          return;
-        }
-
-        this.#prepareOpen();
-
-        requestAnimationFrame(() => {
-          // close the search dialog before the next repaint if a character is
-          // not produced (e.g. if you type shift, control, alt etc.)
-          if (!this.#input.value) {
-            this.#hideImmediately();
-          } else {
-            this.#dialog.classList.add('visible');
-          }
-        });
-
-        return;
-      }
-
-      if (event.key === 'Escape') {
-        this.#close();
-        return;
-      }
-
-      const alt = event.altKey ? 'alt-' : '';
-      const ctrl = event.ctrlKey ? 'ctrl-' : '';
-      const meta = event.metaKey ? 'meta-' : '';
-      const shift = event.shiftKey ? 'shift-' : '';
-      const modifierPrefixedKey = `${alt}${ctrl}${meta}${shift}${event.key}`;
-
-      if (/^(ArrowDown|Tab|ctrl-n)$/.test(modifierPrefixedKey)) {
-        event.preventDefault();
-        this.#focusNextSuggestion();
-        return;
-      }
-
-      if (/^(ArrowUp|ctrl-p|shift-Tab)$/.test(modifierPrefixedKey)) {
-        event.preventDefault();
-        this.#focusNextSuggestion(true);
-      }
-    };
-
-    #onSubmit = () => {
-      this.#execute(this.#input.value);
-    };
-
-    #onSuggestionClick = (event) => {
-      const button = event.target.closest('.suggestion');
-      if (!button) return;
-      this.#execute(button.dataset.suggestion);
-    };
-
-    #renderSuggestions(suggestions, query) {
-      const focusedSuggestion =
-        this.shadowRoot.activeElement?.dataset?.suggestion;
-
-      this.#suggestions.innerHTML = '';
-      const pattern = new RegExp(escapeRegexCharacters(query), 'i');
-
-      for (const [index, suggestion] of suggestions.entries()) {
-        const suggestionFragment = TEMPLATES.suggestion.content.cloneNode(true);
-        const button = suggestionFragment.querySelector('.suggestion');
-        button.dataset.index = index;
-        button.dataset.suggestion = suggestion;
-        const matched = suggestion.match(pattern);
-
-        if (matched) {
-          const matchFragment = TEMPLATES.match.content.cloneNode(true);
-          const match = matchFragment.querySelector('.match');
-          const beforeMatch = suggestion.slice(0, matched.index);
-
-          const afterMatch = suggestion.slice(
-            matched.index + matched[0].length
-          );
-
-          match.textContent = matched[0];
-          match.insertAdjacentText('beforebegin', beforeMatch);
-          match.insertAdjacentText('afterend', afterMatch);
-          button.append(matchFragment);
-        } else {
-          button.textContent = suggestion;
-        }
-
-        this.#suggestions.append(suggestionFragment);
-      }
-
-      if (focusedSuggestion) {
-        const buttonToRefocus = this.#suggestions.querySelector(
-          `[data-suggestion="${CSS.escape(focusedSuggestion)}"]`
-        );
-
-        buttonToRefocus?.focus();
-      }
-    }
-  }
+  const BOOKMARKS = [
+    ['AI', 'https://claude.ai/new'],
+    ['Discord', 'https://discord.com/channels/@me'],
+    ['Shopee', 'https://shopee.vn/user/purchase'],
+    ['GitHub', 'https://github.com'],
+    ['HUST', 'https://student.hust.edu.vn/learn/timetable'],
+    ['MATLAB', 'https://matlab.mathworks.com/'],
+    ['Local', 'http://127.0.0.1:8787/'],
+    ['Messenger', 'https://www.messenger.com/'],
+    ['News', 'https://vnexpress.net/khoa-hoc-cong-nghe'],
+    ['Overleaf', 'https://www.overleaf.com/project'],
+    ['Translate', 'https://translate.google.com/?hl=vi&sl=en&tl=vi&op=translate'],
+    ['Spotify', 'https://open.spotify.com/'],
+    ['Teams', 'https://teams.microsoft.com/v2/'],
+    ['WiFi', 'http://127.0.0.1:8765/'],
+    ['X', 'https://x.com/explore/tabs/trending'],
+    ['YouTube', 'https://www.youtube.com/feed/subscriptions'],
+    ['Zalo', 'https://chat.zalo.me/'],
+  ];
 
   // ── the paper ────────────────────────────────────────────
   const $ = (selector) => document.querySelector(selector);
@@ -1196,13 +665,9 @@
     $('#issue').textContent = `No. ${dayOfYear}`;
   }
 
-  // colophon index: the launcher's named commands, so the keys stay discoverable
+  // bookmarks row under the masthead
   $('#index').append(
-    ...[...COMMANDS]
-      .filter(([, { name, url }]) => name && url)
-      .map(([key, { name, url }]) =>
-        el('li', {}, el('a', { href: url, rel: 'noopener noreferrer' }, el('kbd', {}, key), name))
-      )
+    ...BOOKMARKS.map(([name, url]) => el('li', {}, el('a', { href: url, rel: 'noopener noreferrer' }, name)))
   );
 
   setDateline();
@@ -1223,166 +688,7 @@
       localStorage.setItem('newtab-theme', paper ? 'paper' : 'mocha');
     } catch {}
   });
-  customElements.define('search-component', SearchOverlay);
 </script>
-
-<template id="search-template">
-  <style>
-    input,
-    button {
-      -moz-appearance: none;
-      font-family: var(--font-display);
-      -webkit-appearance: none;
-      background: transparent;
-      border: 0;
-      display: block;
-      outline: 0;
-    }
-
-    .dialog {
-      align-items: center;
-      background: var(--color-scrim);
-      border: none;
-      display: none;
-      flex-direction: column;
-      height: 100%;
-      justify-content: center;
-      left: 0;
-      opacity: 0;
-      padding: 0;
-      position: fixed; /* stay in view when the paper is scrolled */
-      top: 0;
-      transform: translateY(10px);
-      transition:
-        opacity var(--dur) var(--ease-out),
-        transform var(--dur) var(--ease-out);
-      width: 100%;
-      z-index: 10;
-    }
-
-    .dialog[open] {
-      display: flex;
-    }
-
-    .dialog.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .form {
-      width: 100%;
-    }
-
-    .sr-only {
-      clip: rect(0 0 0 0);
-      clip-path: inset(50%);
-      height: 1px;
-      overflow: hidden;
-      position: absolute;
-      white-space: nowrap;
-      width: 1px;
-    }
-
-    .input {
-      color: var(--color-ink);
-      font-size: 2rem;
-      padding: 0;
-      text-align: center;
-      width: 100%;
-    }
-
-    .suggestions {
-      align-items: center;
-      display: flex;
-      flex-direction: column;
-      flex-wrap: wrap;
-      justify-content: center;
-      list-style: none;
-      margin: 1rem 0 0;
-      overflow: hidden;
-      padding: 0;
-    }
-
-    .suggestion {
-      color: var(--color-ink);
-      cursor: pointer;
-      font-size: 1rem;
-      padding: 1rem;
-      position: relative;
-      transition: color var(--dur) var(--ease-out);
-      white-space: nowrap;
-      z-index: 1;
-    }
-
-    .suggestion:where(:focus, :hover) {
-      color: var(--color-paper);
-    }
-
-    .suggestions:hover .suggestion:focus:not(:hover) {
-      color: var(--color-ink);
-    }
-
-    .suggestion::before {
-      background-color: var(--color-ink);
-      border-radius: 1em;
-      content: ' ';
-      inset: 0.8em 0.4em;
-      opacity: 0;
-      position: absolute;
-      transform: translateY(0.3em) scale(0.9);
-      transition:
-        opacity var(--dur) var(--ease-out),
-        transform var(--dur) var(--ease-out);
-      z-index: -1;
-    }
-
-    .suggestion:where(:focus, :hover)::before {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .suggestions:hover .suggestion:focus:not(:hover)::before {
-      opacity: 0;
-      transform: translateY(0.3em) scale(0.9);
-    }
-
-    .match {
-      color: var(--color-muted);
-      transition: color var(--dur) var(--ease-out);
-    }
-
-    .suggestion:where(:focus, :hover) .match {
-      color: var(--color-paper);
-    }
-
-    .suggestions:hover .suggestion:focus:not(:hover) .match {
-      color: var(--color-muted);
-    }
-
-    @media (min-width: 700px) {
-      .suggestions {
-        flex-direction: row;
-      }
-    }
-  </style>
-  <dialog class="dialog" aria-label="Search">
-    <form autocomplete="off" class="form" method="dialog" spellcheck="false">
-      <label for="search-input" class="sr-only">Search</label>
-      <input class="input" id="search-input" type="text" />
-      <menu class="suggestions"></menu>
-    </form>
-  </dialog>
-</template>
-
-<template id="suggestion-template">
-  <li>
-    <button class="suggestion" type="button"></button>
-  </li>
-</template>
-
-<template id="match-template">
-  <span class="match"></span>
-</template>
 
 <header class="mast">
   <p class="mast-line">
@@ -1394,6 +700,7 @@
     </span>
   </p>
   <h1 class="mast-name">The Daily Tab</h1>
+  <ul class="index" id="index" aria-label="Bookmarks"></ul>
   <hr class="rule-double" aria-hidden="true" />
 </header>
 
@@ -1459,13 +766,10 @@
 
 <footer class="colophon">
   <hr class="rule-double" aria-hidden="true" />
-  <ul class="index" id="index" aria-label="Shortcuts"></ul>
   <p class="fine">
-    <span>Type anything to search</span>
     <span id="updated"></span>
     <a href="index.old.html">Old page</a>
   </p>
 </footer>
 
-<search-component></search-component>
 </html>
