@@ -36,7 +36,8 @@
           hyprctl keyword decoration:screen_shader "[[EMPTY]]" >/dev/null
           msg="Grayscale off"
         else
-          touch "$state"
+          # holds the shader path: hyprland.conf re-applies it after a config reload
+          echo ${hyprShader} >"$state"
           hyprctl keyword decoration:screen_shader ${hyprShader} >/dev/null
           msg="Grayscale on"
         fi
