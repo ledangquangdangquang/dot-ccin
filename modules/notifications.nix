@@ -103,12 +103,42 @@
     '';
   };
 
+  # external monitor brightness over DDC/CI; ddcutil spends ~0.7s detecting displays, so the bus is cached
+  ddc-bright = pkgs.writeShellApplication {
+    name = "ddc-bright";
+    runtimeInputs = with pkgs; [
+      coreutils
+      ddcutil
+      gawk
+    ];
+    text = ''
+      # ddc-bright get | ddc-bright set N | + N | - N
+      cache="''${XDG_RUNTIME_DIR:-/tmp}/ddc-bus"
+      run() {
+        local bus
+        bus="$(cat "$cache" 2>/dev/null)" && [ -n "$bus" ] &&
+          ddcutil --bus "$bus" --sleep-multiplier .1 --skip-ddc-checks "$@" 2>/dev/null && return
+        # bus changed (replugged/other monitor) or fast timings failed: detect again
+        bus="$(ddcutil detect --terse 2>/dev/null | awk -F- '/^Display/ { ok = 1 } ok && /I2C bus/ { print $NF; exit }')"
+        [ -n "$bus" ] || { rm -f "$cache"; return 1; }
+        echo "$bus" >"$cache"
+        ddcutil --bus "$bus" "$@" 2>/dev/null
+      }
+      case "''${1:-}" in
+        get) run -t getvcp 10 | awk '{ print $4 }' ;;
+        set) run --noverify setvcp 10 "''${2:?percent}" ;;
+        +|-) run --noverify setvcp 10 "$1" "''${2:?step}" ;;
+        *) echo "Usage: ddc-bright {get|set N|+ N|- N}" >&2; exit 2 ;;
+      esac
+    '';
+  };
+
   system-control = pkgs.writeShellApplication {
     name = "system-control";
     runtimeInputs = with pkgs; [
       brightnessctl
       coreutils
-      ddcutil
+      ddc-bright
       dunst
       gammastep
       gawk
@@ -168,8 +198,8 @@
       set_brightness() {
         brightnessctl -q set "$1" || true
         shift
-        if ddcutil --noverify setvcp 10 "$@" 2>/dev/null; then
-          value="$(ddcutil -t getvcp 10 | awk '{print $4}')"
+        if ddc-bright "$@"; then
+          value="$(ddc-bright get)"
         else
           value="$(brightnessctl -m | awk -F, '{gsub(/%/, "", $4); print $4}')"
         fi
@@ -184,7 +214,7 @@
           set_brightness 5%- - 5
           ;;
         brightness-set)
-          set_brightness "''${2:?percent}%" "''${2}"
+          set_brightness "''${2:?percent}%" set "''${2}"
           ;;
         volume-up)
           pactl set-sink-volume @DEFAULT_SINK@ +5%
@@ -298,6 +328,7 @@ in {
     libnotify
     notification-sound
     system-control
+    ddc-bright
     usb-notify
     pulseaudio
   ];

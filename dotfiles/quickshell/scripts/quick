@@ -2,6 +2,7 @@
 # Quick settings for the power dropdown (Power.qml)
 #   quick                         state as JSON
 #   quick wifi|bt|profile|ime     toggle Wi-Fi / Bluetooth / cycle power profile / Vietnamese input
+#   quick bright N                brightness N% on the laptop panel and the external monitor (DDC/CI)
 r="${XDG_RUNTIME_DIR:-/tmp}"
 
 case "${1:-}" in
@@ -20,13 +21,21 @@ case "${1:-}" in
     exec powerprofilesctl set "$next" ;;
   ime)
     exec fcitx5-remote -t ;;
+  bright)
+    brightnessctl -q set "$2%"
+    # ddc-bright takes ~0.1s: a drag sends values faster, so one runner applies the latest wanted value until caught up
+    echo "$2" > "$r/bright-want"
+    exec flock -n "$r/ddc.lock" sh -c 'set=; while v=$(cat "$1"); [ "$v" != "$set" ]; do
+      ddc-bright set "$v"; set=$v; done' sh "$r/bright-want" ;;
 esac
 
 bat=$(cat /sys/class/power_supply/BAT*/capacity 2>/dev/null | head -1)
 batst=$(cat /sys/class/power_supply/BAT*/status 2>/dev/null | head -1)
 vol=$(pactl get-sink-volume @DEFAULT_SINK@ 2>/dev/null | awk 'match($0, /[0-9]+%/) { print substr($0, RSTART, RLENGTH - 1); exit }')
 pactl get-sink-mute @DEFAULT_SINK@ 2>/dev/null | grep -q yes && mute=true || mute=false
-bright=$(brightnessctl -m 2>/dev/null | cut -d, -f4 | tr -d %)
+# external monitor first, like system-control; the lock keeps reads off the I2C bus while the slider writes
+bright=$(flock -w 3 "$r/ddc.lock" ddc-bright get)
+[ -n "$bright" ] || bright=$(brightnessctl -m 2>/dev/null | cut -d, -f4 | tr -d %)
 [ "$(nmcli -t -f WIFI radio)" = enabled ] && wifi=true || wifi=false
 ssid=$(nmcli -t -f TYPE,STATE,CONNECTION dev | sed -n 's/^wifi:connected://p' | head -1)
 bluetoothctl show | grep -q 'Powered: yes' && bt=true || bt=false
