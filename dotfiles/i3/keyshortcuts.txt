@@ -76,7 +76,7 @@ HARDWARE
 ────────────────────────────────────────────────────────────
 F1                      Toggle audio mute
 F2 / F3                 Decrease / increase volume by 5%
-F6 / F7                 Set brightness to 30% / 80%
+F6 / F7                 Set brightness to 5% / 80%
 F9                      Toggle 4000K Night Light
 Shift + F9 / Ctrl + F9  Night Light warmer / cooler (500K)
 Mod + F10               Toggle Airplane Mode (Wi-Fi + Bluetooth off)
