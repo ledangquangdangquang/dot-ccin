@@ -1,0 +1,14 @@
+/* Constants */
+@define-color m_accent      @lavender;
+@define-color m_fg          @text;
+@define-color m_bg_0        @crust;
+@define-color m_bg_1        @mantle;
+@define-color m_bg_2        @base;
+@define-color m_bg_3        @surface0;
+@define-color m_border      @subtext0;
+@define-color m_shadow      shade(@crust, 0.75);
+@define-color m_warning     @yellow;
+@define-color m_critical    @red;
+@define-color m_charging    @green;
+@define-color m_bg_alt      @base;
+@define-color m_fg_alt      alpha(@text, 0.75);

@@ -1,29 +1,30 @@
-set $rosewater #f5e0dc
-set $flamingo #f2cdcd
-set $pink #f5c2e7
-set $mauve #cba6f7
-set $red #f38ba8
-set $maroon #eba0ac
-set $peach #fab387
-set $yellow #f9e2af
-set $green #a6e3a1
-set $teal #94e2d5
-set $sky #89dceb
-set $sapphire #74c7ec
-set $blue #89b4fa
-set $lavender #b4befe
-set $text #cdd6f4
-set $subtext1 #bac2de
-set $subtext0 #a6adc8
-set $overlay2 #9399b2
-set $overlay1 #7f849c
-set $overlay0 #6c7086
-set $surface2 #585b70
-set $surface1 #45475a
-set $surface0 #313244
-set $base #1e1e2e
-set $mantle #181825
-set $crust #11111b
+# Catppuccin palette from X resources (theme-switch); defaults = Mocha
+set_from_resource $rosewater ctp.rosewater #f5e0dc
+set_from_resource $flamingo ctp.flamingo #f2cdcd
+set_from_resource $pink ctp.pink #f5c2e7
+set_from_resource $mauve ctp.mauve #cba6f7
+set_from_resource $red ctp.red #f38ba8
+set_from_resource $maroon ctp.maroon #eba0ac
+set_from_resource $peach ctp.peach #fab387
+set_from_resource $yellow ctp.yellow #f9e2af
+set_from_resource $green ctp.green #a6e3a1
+set_from_resource $teal ctp.teal #94e2d5
+set_from_resource $sky ctp.sky #89dceb
+set_from_resource $sapphire ctp.sapphire #74c7ec
+set_from_resource $blue ctp.blue #89b4fa
+set_from_resource $lavender ctp.lavender #b4befe
+set_from_resource $text ctp.text #cdd6f4
+set_from_resource $subtext1 ctp.subtext1 #bac2de
+set_from_resource $subtext0 ctp.subtext0 #a6adc8
+set_from_resource $overlay2 ctp.overlay2 #9399b2
+set_from_resource $overlay1 ctp.overlay1 #7f849c
+set_from_resource $overlay0 ctp.overlay0 #6c7086
+set_from_resource $surface2 ctp.surface2 #585b70
+set_from_resource $surface1 ctp.surface1 #45475a
+set_from_resource $surface0 ctp.surface0 #313244
+set_from_resource $base ctp.base #1e1e2e
+set_from_resource $mantle ctp.mantle #181825
+set_from_resource $crust ctp.crust #11111b
 
 # Set your mod key to the Super (Windows) key
 set $mod Mod4
@@ -114,6 +115,8 @@ bindsym Ctrl+F9 exec --no-startup-id system-control night-cooler
 bindsym $mod+F10 exec --no-startup-id system-control airplane
 # Wallpaper picker
 bindsym $mod+p exec --no-startup-id wallpaper-menu
+# Catppuccin flavor picker (Mocha / Macchiato / Frappe / Latte)
+bindsym $mod+Shift+p exec --no-startup-id theme-switch
 # Display management
 bindsym $mod+Shift+m exec --no-startup-id display-menu
 # Audio output picker
@@ -207,13 +210,13 @@ focus_follows_mouse no
 floating_modifier $mod
 tiling_drag modifier titlebar
 # Focus
-client.focused          #b4befe #1e1e2e #cdd6f4 #b4befe #b4befe
+client.focused          $lavender $base $text $lavender $lavender
 # Không focus
-client.unfocused        #585b70 #1e1e2e #a6adc8 #585b70 #585b70
-client.focused_inactive #585b70 #1e1e2e #a6adc8 #585b70 #585b70
+client.unfocused        $surface2 $base $subtext0 $surface2 $surface2
+client.focused_inactive $surface2 $base $subtext0 $surface2 $surface2
 # Urgent
-client.urgent           #f38ba8 #1e1e2e #f38ba8 #f38ba8 #f38ba8
-client.background       #1e1e2e
+client.urgent           $red $base $red $red $red
+client.background       $base
 bar {
   position top
   height 20
@@ -227,16 +230,16 @@ bar {
   status_command sh -c 'touch -a ~/.cache/pomodoro-tasks; exec i3status-rs ~/.config/i3status-rust/config.toml'
 
   colors {
-    background         #11111b
-    statusline         #cdd6f4
-    separator          #45475a
+    background         $crust
+    statusline         $text
+    separator          $surface1
 
     # target           border  bg      text
-    focused_workspace  #cba6f7 #cba6f7 #11111b
-    active_workspace   #45475a #45475a #cdd6f4
-    inactive_workspace #11111b #11111b #7f849c
-    urgent_workspace   #f38ba8 #f38ba8 #11111b
-    binding_mode       #fab387 #fab387 #11111b
+    focused_workspace  $mauve $mauve $crust
+    active_workspace   $surface1 $surface1 $text
+    inactive_workspace $crust $crust $overlay1
+    urgent_workspace   $red $red $crust
+    binding_mode       $peach $peach $crust
   }
 }
 

@@ -1,4 +1,4 @@
-@import "catppuccin-mocha"
+@import "catppuccin"
 
 * {
     font: "FiraCode Nerd Font Mono 14";

@@ -35,6 +35,7 @@
     ./look.nix
     ./yazi.nix
     ./grayscale.nix
+    ./theme.nix
     ./grub.nix
     ./gdm.nix
     # --- Folder ---

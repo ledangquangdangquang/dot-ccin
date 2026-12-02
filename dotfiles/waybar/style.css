@@ -1,4 +1,5 @@
-@import "themes/catppuccin-mocha.css";
+@import "themes/palette.css"; /* -> ~/.config/theme/waybar.css (theme-switch) */
+@import "themes/catppuccin.css";
 
 * {
 	font-family: "GoogleSansCode Nerd Font", monospace;

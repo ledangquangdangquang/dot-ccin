@@ -1,7 +1,7 @@
 [theme]
-theme = "ctp-mocha"
+# ~/.config/i3status-rust/themes/current.toml: Catppuccin flavor from theme-switch
+theme = "current"
 [theme.overrides]
-idle_bg = "#313244"
 separator = ""
 
 [icons]

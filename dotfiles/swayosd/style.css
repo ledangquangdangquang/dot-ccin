@@ -1,8 +1,9 @@
-/* swayosd (Hyprland volume/brightness OSD), Catppuccin Mocha */
+/* swayosd (Hyprland volume/brightness OSD); palette from theme-switch */
+@import url("palette.css"); /* -> ~/.config/theme/waybar.css (theme-switch) */
 window#osd {
   border-radius: 999px;
-  border: 1px solid #b4befe;
-  background: alpha(#1e1e2e, 0.92);
+  border: 1px solid @lavender;
+  background: alpha(@base, 0.92);
 }
 /* small, about the size of a dunst notification */
 window#osd #container {
@@ -16,7 +17,7 @@ window#osd label {
 }
 window#osd image,
 window#osd label {
-  color: #cdd6f4;
+  color: @text;
 }
 window#osd progressbar:disabled,
 window#osd image:disabled {
@@ -35,14 +36,14 @@ window#osd segment {
   min-height: inherit;
   border-radius: inherit;
   border: none;
-  background: #45475a;
+  background: @surface1;
 }
 window#osd progress,
 window#osd segment.active {
   min-height: inherit;
   border-radius: inherit;
   border: none;
-  background: #89b4fa;
+  background: @blue;
 }
 window#osd segment {
   margin-left: 8px;
