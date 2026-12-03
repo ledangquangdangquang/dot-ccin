@@ -16,6 +16,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = int(os.environ.get("NEWTAB_PORT", "8918"))
 DIRECTORY = os.environ.get("NEWTAB_DIR", os.path.expanduser("~/.config/newtab"))
+THEME_CSS = os.path.expanduser("~/.config/theme/newtab.css")
 UA = "newtab-feed/1.0 (personal start page)"
 TTL = 5 * 60  # seconds a fetched set of feeds is reused
 
@@ -173,6 +174,11 @@ def feeds():
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=DIRECTORY, **kwargs)
+
+    def translate_path(self, path):
+        if path.split("?")[0] == "/theme.css":  # colors of the flavor picked by theme-switch
+            return THEME_CSS
+        return super().translate_path(path)
 
     def do_GET(self):
         if self.path.split("?")[0] != "/feeds.json":

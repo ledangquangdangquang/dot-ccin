@@ -168,6 +168,13 @@
 
     "quickshell.json" = builtins.toJSON (lib.genAttrs names c);
 
+    # Firefox new tab page (served as /theme.css by modules/firefox/newtab-server.py)
+    "newtab.css" = ":root {\n  color-scheme: ${
+      if light
+      then "light"
+      else "dark"
+    };\n${lines (n: "  --${n}: ${c n};")}}\n";
+
     "dunst.conf" = ''
       [global]
       frame_color = "${c "blue"}"
