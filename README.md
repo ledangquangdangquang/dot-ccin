@@ -52,6 +52,12 @@
 | Theme | Catppuccin Mocha, applied everywhere |
 | Housekeeping | Weekly `nix store gc` via systemd timer |
 
+## Architecture
+
+![Architecture: flake.nix → home.nix → modules/, which builds commands and links dotfiles into ~/.config](assets/architecture.svg)
+
+Details in [docs/architecture.md](docs/architecture.md).
+
 ## Structure
 
 ```
