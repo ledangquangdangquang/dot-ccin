@@ -58,6 +58,8 @@
       mapfile -t outputs < <(display-outputs)
       primary="''${outputs[0]}"
       if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+        # kanshi owns the layout (outputs it disabled ignore monitor keywords); remember it for config reloads
+        kanshictl switch extend 2>/dev/null && echo extend > "$XDG_RUNTIME_DIR/kanshi-profile" && exit 0
         # Left to right, laptop panel first (it sits left of the HDMI monitor); "auto" put it on the right
         batch=""
         x=0
@@ -110,6 +112,7 @@
       target="$1"
       mapfile -t outputs < <(display-outputs)
       if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+        kanshictl switch "only-$target" 2>/dev/null && echo "only-$target" > "$XDG_RUNTIME_DIR/kanshi-profile" && exit 0
         hyprctl keyword monitor "$target,preferred,auto,1" >/dev/null
         for out in "''${outputs[@]}"; do
           [[ "$out" == "$target" ]] || hyprctl keyword monitor "$out,disable" >/dev/null
