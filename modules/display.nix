@@ -17,6 +17,11 @@
 
   scriptInputs = baseInputs ++ [connectedOutputs];
 
+  # Drop display-duplicate's mirror keywords: kanshi skips a profile it thinks is already applied
+  unmirror = ''
+    for out in "''${outputs[@]}"; do hyprctl keyword monitor "$out,preferred,auto,1" >/dev/null; done
+  '';
+
   # Re-apply wallpaper so the background follows the new layout
   applyWallpaper = ''
     feh --bg-fill --no-fehbg "$(cat "$HOME/.wallpaper" 2>/dev/null || echo "$HOME/dot-ccin/Wallpapers/wallpaper.png")"
@@ -58,6 +63,7 @@
       mapfile -t outputs < <(display-outputs)
       primary="''${outputs[0]}"
       if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+        ${unmirror}
         # kanshi owns the layout (outputs it disabled ignore monitor keywords); remember it for config reloads
         kanshictl switch extend 2>/dev/null && echo extend > "$XDG_RUNTIME_DIR/kanshi-profile" && exit 0
         # Left to right, laptop panel first (it sits left of the HDMI monitor); "auto" put it on the right
@@ -89,6 +95,8 @@
       mapfile -t outputs < <(display-outputs)
       primary="''${outputs[0]}"
       if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+        # kanshi has no mirror: enable both through it (keywords skip outputs it disabled), then mirror
+        kanshictl switch extend 2>/dev/null && echo duplicate > "$XDG_RUNTIME_DIR/kanshi-profile"
         hyprctl keyword monitor "$primary,preferred,auto,1" >/dev/null
         for out in "''${outputs[@]:1}"; do
           hyprctl keyword monitor "$out,preferred,auto,1,mirror,$primary" >/dev/null
@@ -112,6 +120,7 @@
       target="$1"
       mapfile -t outputs < <(display-outputs)
       if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+        ${unmirror}
         kanshictl switch "only-$target" 2>/dev/null && echo "only-$target" > "$XDG_RUNTIME_DIR/kanshi-profile" && exit 0
         hyprctl keyword monitor "$target,preferred,auto,1" >/dev/null
         for out in "''${outputs[@]}"; do
