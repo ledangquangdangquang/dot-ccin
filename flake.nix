@@ -31,12 +31,22 @@
       hyprGpus = ["pci-0000:01:00.0" "pci-0000:00:02.0"];
       # Hyprland monitor profiles (~/.config/kanshi/config): applied on HDMI plug/unplug
       kanshi = ''
-        profile docked {
+        # Names are display-menu targets (only-<output>, extend); the first matching profile is auto-picked on plug.
+        # Modes are explicit: re-enabled without one, eDP-1 falls back to 1280x720@60.
+        profile only-HDMI-A-1 {
           output eDP-1 disable
-          output HDMI-A-1 enable
+          output HDMI-A-1 enable mode 1920x1080@100Hz
         }
         profile laptop {
-          output eDP-1 enable
+          output eDP-1 enable mode 1920x1080@165Hz
+        }
+        profile extend {
+          output eDP-1 enable mode 1920x1080@165Hz position 0,0
+          output HDMI-A-1 enable mode 1920x1080@100Hz position 1920,0
+        }
+        profile only-eDP-1 {
+          output eDP-1 enable mode 1920x1080@165Hz
+          output HDMI-A-1 disable
         }
       '';
       # NVIDIA userspace for Nix GPU apps (modules/gpu.nix). MUST equal the host driver: cat /sys/module/nvidia/version
