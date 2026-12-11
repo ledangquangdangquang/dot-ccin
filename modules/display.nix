@@ -17,9 +17,14 @@
 
   scriptInputs = baseInputs ++ [connectedOutputs];
 
-  # Drop display-duplicate's mirror keywords: kanshi skips a profile it thinks is already applied
+  # Drop display-duplicate's mirror keywords: kanshi skips a profile it thinks is already applied.
+  # An unmirrored output keeps a broken xdg-output (no position: kitty/glfw hangs at start),
+  # so let kanshi turn the others off; the caller's kanshictl switch turns them back on.
   unmirror = ''
-    for out in "''${outputs[@]}"; do hyprctl keyword monitor "$out,preferred,auto,1" >/dev/null; done
+    if hyprctl monitors all -j | jq -e 'any(.[]; .mirrorOf != "none")' >/dev/null; then
+      for out in "''${outputs[@]}"; do hyprctl keyword monitor "$out,preferred,auto,1" >/dev/null; done
+      kanshictl switch "only-''${outputs[0]}" 2>/dev/null || true
+    fi
   '';
 
   # Re-apply wallpaper so the background follows the new layout
