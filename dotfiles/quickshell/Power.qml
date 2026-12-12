@@ -11,7 +11,7 @@ Rectangle {
     readonly property string scripts: Quickshell.shellDir + "/scripts/"
     signal closeRequested
 
-    onActiveChanged: if (!active) powerOpen = false
+    onActiveChanged: active ? quick.running = true : powerOpen = false
 
     color: Qt.alpha(Theme.crust, 0.96)
     border.color: Theme.surface0
@@ -20,7 +20,8 @@ Rectangle {
     implicitHeight: col.implicitHeight + 28
 
     Poll { id: sys; command: [root.scripts + "sys"]; interval: 60000; active: root.active }
-    Poll { id: quick; command: [root.scripts + "quick"]; interval: 2000; active: root.active }
+    // keeps polling (slowly) while hidden so opening shows current state instead of the last one
+    Poll { id: quick; command: [root.scripts + "quick"]; interval: root.active ? 2000 : 10000 }
     // actions run detached: re-read state once they had time to apply
     Timer { id: refresh; interval: 400; onTriggered: quick.running = true }
 
