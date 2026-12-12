@@ -49,7 +49,7 @@ Mod + Ctrl + F8         Record region to gif (press again to stop)
 
 WINDOWS AND PANES
 ────────────────────────────────────────────────────────────
-Mod + h / j / k / l     Focus left / down / up / right
+Mod + h / j / k / l     Focus left / down / up / right (Hyprland: h/l go on to the next workspace at the edge)
 Mod + Shift + h/j/k/l   Move window left / down / up / right
 Mod + Ctrl + h/l        Shrink / grow window width
 Mod + Ctrl + j/k        Shrink / grow window height
