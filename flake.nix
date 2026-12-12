@@ -55,8 +55,8 @@
       # then rebuild and rerun: sudo "$(readlink -f ~/.nix-profile/bin/non-nixos-gpu-setup)"
       # null = no NVIDIA (Mesa only, e.g. Intel/AMD machines)
       nvidiaDriver = {
-        version = "595.99.02";
-        sha256 = "sha256-6HR3lYv3YwcFSTJL1a1slI66btIQ5EAFs+/4SUD24ew=";
+        version = "595.112.07";
+        sha256 = "sha256-Gjjs1Tii2mIypzMBhAY69Z6fyUbJCMylVb0HkJhIufA=";
       };
       gitName = "ledangquangdangquang";
       gitEmail = "quang.ld224113@sis.hust.edu.vn";
