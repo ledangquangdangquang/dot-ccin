@@ -45,9 +45,11 @@ night=$(cat "$r/night-light" 2>/dev/null) && night=${night:-4000}
 [ "$(dunstctl is-paused 2>/dev/null)" = true ] && dnd=true || dnd=false
 [ -e "$r/grayscale" ] && gray=true || gray=false
 [ "$(fcitx5-remote 2>/dev/null)" = 2 ] && ime=true || ime=false
+# D-Bus read: powerprofilesctl is python and takes ~100ms
+profile=$(busctl get-property net.hadess.PowerProfiles /net/hadess/PowerProfiles net.hadess.PowerProfiles ActiveProfile 2>/dev/null | cut -d'"' -f2)
 
 jq -nc --arg bat "${bat:-}" --arg batst "${batst:-}" --argjson vol "${vol:-0}" --argjson mute "$mute" \
   --argjson bright "${bright:-0}" --argjson wifi "$wifi" --arg ssid "$ssid" --argjson bt "$bt" --arg btdev "$btdev" \
-  --arg profile "$(powerprofilesctl get 2>/dev/null)" --argjson air "$air" --arg night "${night:-}" \
+  --arg profile "$profile" --argjson air "$air" --arg night "${night:-}" \
   --argjson dnd "$dnd" --argjson gray "$gray" --argjson ime "$ime" \
   '{$bat, $batst, $vol, $mute, $bright, $wifi, $ssid, $bt, $btdev, $profile, $air, $night, $dnd, $gray, $ime}'
