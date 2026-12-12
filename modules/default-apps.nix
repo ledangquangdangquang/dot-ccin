@@ -66,7 +66,7 @@
     last-menubar-visible = true;
     last-statusbar-visible = true;
     last-side-pane = "THUNAR_SIDEPANE_TYPE_SHORTCUTS";
-    last-image-preview-visible = true;
+    last-image-preview-visible = false;
     last-location-bar = "ThunarLocationButtons";
   };
 
