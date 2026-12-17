@@ -197,8 +197,13 @@
       shift
       # hyprctl/i3-msg come from the externally installed Hyprland/i3
       if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
-        if hyprctl clients -j | jq -e --arg c "$class" 'any(.[]; .class == $c)' >/dev/null; then
+        ws="$(hyprctl activeworkspace -j | jq .id)"
+        on="$(hyprctl clients -j | jq -r --arg c "$class" 'first(.[] | select(.class == $c) | .workspace.id) // empty')"
+        if [ "$on" = "$ws" ]; then
           exec hyprctl dispatch closewindow "class:^$class\$" >/dev/null
+        elif [ -n "$on" ]; then
+          # Elsewhere (e.g. its workspace moved off a disabled monitor): bring it here instead of closing it unseen
+          exec hyprctl --batch "dispatch movetoworkspace $ws,class:^$class\$ ; dispatch focuswindow class:^$class\$ ; dispatch centerwindow" >/dev/null
         fi
         exec "$@"
       fi
