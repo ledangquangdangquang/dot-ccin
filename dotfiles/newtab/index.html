@@ -334,6 +334,8 @@
     inset: auto 16px 68px auto;
     margin: 0;
     width: min(100vw - 32px, 20rem);
+    max-height: calc(100vh - 84px);
+    overflow-y: auto;
     padding: var(--space-md) var(--space-lg);
     border: 0;
     border-radius: 14px;
@@ -384,15 +386,28 @@
     accent-color: var(--color-accent);
     font: inherit;
   }
-  .settings select {
+  .settings select,
+  .settings button {
     padding: 0.125rem var(--space-xs);
     border: var(--rule-hair) solid var(--color-rule);
     border-radius: 6px;
     background: var(--color-paper);
     color: var(--color-ink);
+    font: inherit;
   }
   .settings input[type='range'] {
     width: 8rem;
+  }
+  .settings textarea {
+    width: 100%;
+    margin-top: var(--space-xs);
+    padding: var(--space-xs);
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: 6px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font: var(--text-xs) / 1.5 ui-monospace, monospace;
+    resize: vertical;
   }
   .mast-name {
     padding: var(--space-sm) 0 0.22em; /* em: clears the descenders at every size */
@@ -855,10 +870,37 @@
     $('#issue').textContent = `No. ${dayOfYear}`;
   }
 
-  // bookmarks row under the masthead
-  $('#index').append(
-    ...BOOKMARKS.map(([name, url]) => el('li', {}, el('a', { href: url, rel: 'noopener noreferrer' }, name)))
+  // bookmarks row under the masthead; the Shortcuts box in settings overrides BOOKMARKS ("Name URL" per line)
+  const toText = (list) => list.map((pair) => pair.join(' ')).join('\n');
+  // trust boundary: only http(s) and same-site paths become links (no javascript:)
+  const parseShortcuts = (text) =>
+    text
+      .split('\n')
+      .map((line) => line.trim().match(/^(.+?)\s+(https?:\/\/\S+|\/\S*)$/))
+      .filter(Boolean)
+      .map(([, name, url]) => [name, url]);
+  console.assert(
+    JSON.stringify(parseShortcuts('A https://a.b\nbad javascript:x\nB /balatro/\n')) ===
+      JSON.stringify([['A', 'https://a.b'], ['B', '/balatro/']])
   );
+  function renderBookmarks() {
+    const list = store.get('newtab-bookmarks') ?? BOOKMARKS;
+    $('#index').replaceChildren(
+      ...list.map(([name, url]) => el('li', {}, el('a', { href: url, rel: 'noopener noreferrer' }, name)))
+    );
+  }
+  const shortcutBox = $('#set-shortcuts');
+  shortcutBox.value = toText(store.get('newtab-bookmarks') ?? BOOKMARKS);
+  shortcutBox.addEventListener('input', () => {
+    store.set('newtab-bookmarks', shortcutBox.value.trim() ? parseShortcuts(shortcutBox.value) : null); // empty box: defaults
+    renderBookmarks();
+  });
+  $('#reset-shortcuts').addEventListener('click', () => {
+    store.set('newtab-bookmarks', null);
+    shortcutBox.value = toText(BOOKMARKS);
+    renderBookmarks();
+  });
+  renderBookmarks();
 
   setDateline();
   loadEdition();
@@ -1027,6 +1069,11 @@
     </label>
     <label class="row">Glass panels <input id="set-glass" type="checkbox" /></label>
   </div>
+  <h3>Shortcuts</h3>
+  <label class="row" for="set-shortcuts"><span>One per line: Name URL</span>
+    <button id="reset-shortcuts" type="button">Reset</button>
+  </label>
+  <textarea id="set-shortcuts" rows="8" spellcheck="false" aria-label="Shortcuts, one per line: name then URL"></textarea>
 </div>
 
 <header class="mast">
