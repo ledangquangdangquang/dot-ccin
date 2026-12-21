@@ -35,14 +35,14 @@
         # Modes are explicit: re-enabled without one, eDP-1 falls back to 1280x720@60.
         profile only-HDMI-A-1 {
           output eDP-1 disable
-          output HDMI-A-1 enable mode 1920x1080@100Hz
+          output HDMI-A-1 enable
         }
         profile laptop {
           output eDP-1 enable mode 1920x1080@165Hz
         }
         profile extend {
           output eDP-1 enable mode 1920x1080@165Hz position 0,0
-          output HDMI-A-1 enable mode 1920x1080@100Hz position 1920,0
+          output HDMI-A-1 enable position 1920,0
         }
         profile only-eDP-1 {
           output eDP-1 enable mode 1920x1080@165Hz
