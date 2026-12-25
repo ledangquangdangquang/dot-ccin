@@ -36,7 +36,7 @@
 	"custom/pomodoro": {
 		"exec": "touch -a ~/.cache/pomodoro-tasks; pomodoro-task show | grep -v '^No task in progress\\|^All done'",
 		"interval": 1,
-		"on-click": "float-term pomodoro-task pomodoro-task",
+		"on-click": "setsid -f float-term pomodoro-task pomodoro-task",
 		"on-click-middle": "pomodoro-task timer",
 		"on-click-right": "pomodoro-task done"
 	},
@@ -53,7 +53,7 @@
 		"interval": 5,
 		"signal": 8,
 		"on-click": "lofi click",
-		"on-click-middle": "float-term lofi-player lofi-player",
+		"on-click-middle": "setsid -f float-term lofi-player lofi-player",
 		"on-click-right": "lofi stop"
 	}
 }

@@ -88,7 +88,7 @@ box:hover > #custom-user { /* https://github.com/Alexays/Waybar/issues/5459 */
 
 /* Center modules */
 
-#clock.time {
+#custom-clock {
 	padding: 0 4px;
 	font-weight: bold;
 	background-color: @m_accent;

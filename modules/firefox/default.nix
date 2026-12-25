@@ -39,7 +39,7 @@
   firefoxWithFcitx = wrapFirefox (pkgs.firefox.override {
     # Chrome JS via autoconfig (mozilla.cfg); needs the sandbox off.
     extraAutoConfig = ''pref("general.config.sandbox_enabled", false);'';
-    extraPrefsFiles = ["${./tabgroup-click.js}"]; # interpolate so the file is copied to the store
+    extraPrefsFiles = ["${./tabgroup-click.js}" "${./focus-block.js}"]; # interpolate so the files are copied to the store
   });
 
   newtabPort = 8918;
