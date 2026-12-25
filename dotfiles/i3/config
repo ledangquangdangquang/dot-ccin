@@ -96,6 +96,8 @@ bindsym $mod+Shift+r reload
 bindsym $mod+i exec --no-startup-id ~/.config/i3/show-keyshortcuts.sh
 # Notifications
 bindsym $mod+Shift+n exec --no-startup-id system-control dnd
+# Focus mode: block entertainment sites in Firefox
+bindsym $mod+f exec --no-startup-id focus-mode
 # Screenshots
 bindsym F8 exec --no-startup-id ~/.config/i3/fkeys-media.sh F8 screenshot region
 bindsym Shift+F8 exec --no-startup-id screenshot full

@@ -16,6 +16,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = int(os.environ.get("NEWTAB_PORT", "8918"))
 DIRECTORY = os.environ.get("NEWTAB_DIR", os.path.expanduser("~/.config/newtab"))
+FOCUS_FLAG = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "focus-mode")  # set by focus-mode (Mod+f)
 THEME_CSS = os.path.expanduser("~/.config/theme/newtab.css")
 UA = "newtab-feed/1.0 (personal start page)"
 TTL = 5 * 60  # seconds a fetched set of feeds is reused
@@ -181,6 +182,11 @@ class Handler(SimpleHTTPRequestHandler):
         return super().translate_path(path)
 
     def do_GET(self):
+        if self.path.split("?")[0] in ("/", "/index.html") and os.path.exists(FOCUS_FLAG):
+            self.send_response(302)
+            self.send_header("Location", "/focus.html")
+            self.send_header("Content-Length", "0")
+            return self.end_headers()
         if self.path.split("?")[0] != "/feeds.json":
             return super().do_GET()
         body = json.dumps(feeds(), ensure_ascii=False).encode()

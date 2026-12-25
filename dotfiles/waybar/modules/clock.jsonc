@@ -1,11 +1,14 @@
 {
 	// left click: quickshell dashboard dropdown (dotfiles/quickshell), right click: lunar calendar
-	"clock#time": {
-		"format": "{:%H:%M}",
+	// custom instead of the built-in clock: shows ∞ while focus mode (Mod+f) is on
+	"custom/clock": {
+		"exec": "[ -e \"$XDG_RUNTIME_DIR/focus-mode\" ] && echo '{\"text\":\"∞\",\"tooltip\":\"Focus mode (Mod+f to turn off)\"}' || date +'{\"text\":\"%H:%M\",\"tooltip\":\"%A %d/%m/%Y\"}'",
+		"return-type": "json",
+		"interval": 1,
 		"min-length": 5,
 		"max-length": 5,
 		"on-click": "qs ipc call dropdown toggle dashboard",
-		"on-click-right": "dropterm",
-		"tooltip-format": "{:%A %d/%m/%Y}"
+		// setsid: waybar freezes a custom module until its click command exits
+		"on-click-right": "setsid -f dropterm"
 	}
 }

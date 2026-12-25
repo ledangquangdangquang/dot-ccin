@@ -22,6 +22,7 @@ The active window manager is i3. Treat `dotfiles/i3/` as the window manager conf
 - `modules/notifications.nix` configures dunst notification daemon, `ddc-bright` (external monitor brightness, cached I2C bus) and `system-control` (volume, brightness, night light toggle/warmer/cooler, airplane mode via rfkill, DND).
 - `modules/touchpad.nix` provides `touchpad-setup` (tap to click, natural scrolling, 2-finger right click, pointer speed), run by i3.
 - `modules/screenshot.nix` provides the maim + Satty screenshot workflow, `screenrec` (region to mp4/gif via wf-recorder or ffmpeg x11grab, `Mod+Shift/Ctrl+F8`, waybar REC on signal 9) and `color-pick` (hyprpicker with a format menu).
+- `modules/focus.nix` provides `focus-mode` (`Mod+f`), which toggles a flag file; `modules/firefox/focus-block.js` (site list, self-check `test-focus-block.js`) watches it and sends entertainment tabs and the new tab page to `dotfiles/newtab/focus.html`.
 - `modules/fuzzyvim.nix` provides the Fzf-based project/file picker.
 - `modules/default-apps.nix` sets MIME defaults, Thunar prefs (xfconf), and the terminal used by Thunar/GLib (`xdg-terminal-exec` → Alacritty).
 - `modules/look.nix` links Look launcher settings (`~/.look/config` → `dotfiles/look/config`; `lookapp` itself is from apt) and provides `look-toggle`/`look-nav` and `look-submap` (exec-once, follows Look's layer events), which drive the Hyprland `look` submap (Ctrl+J/K move through results while Look is open).

@@ -22,7 +22,7 @@
 
 	"modules-center": [
 		"custom/left#accent",
-		"clock#time",
+		"custom/clock",
 		"custom/right#accent"
 	],
 

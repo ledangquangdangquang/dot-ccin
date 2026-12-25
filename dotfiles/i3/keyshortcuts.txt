@@ -39,6 +39,7 @@ Mod + Ctrl + Shift + c  Color picker, choose format (hex/rgb/hsl/hsv/cmyk)
 NOTIFICATIONS AND SCREENSHOTS
 ────────────────────────────────────────────────────────────
 Mod + Shift + n         Toggle Do Not Disturb
+Mod + f                 Toggle focus mode (Firefox blocks entertainment sites)
 F8                      Capture region and open Satty
 Shift + F8              Capture full screen and open Satty
 Ctrl + F8               Capture region directly to clipboard
