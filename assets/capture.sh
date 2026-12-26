@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Retake the README screenshots and record the demo video, on an empty workspace 9 of the focused monitor (Hyprland).
 # Private data never shows: tasks, clipboard, notes, Wi-Fi/Bluetooth names come from a throwaway demo home.
-# Usage: bash assets/capture.sh   (about 80s, hands off; overwrites the PNGs and demo.gif next to this script;
+# Usage: bash assets/capture.sh   (about 80s, hands off; overwrites the PNGs and demo.webp next to this script;
 # the full video goes to ~/Videos/Screencasts/dot-ccin-demo.mp4, too big for git)
 set -euo pipefail
 
@@ -186,5 +186,5 @@ filter=$(awk -F'\t' -v s="$start" -v e="$end" -v font="$font" -v d="$d" '
 	END { t[NR + 1] = e - s + 5
 		for (i = 1; i <= NR; i++) printf "%sdrawtext=fontfile=%s:textfile=%s/cap%d:expansion=none:fontsize=33:fontcolor=0xcdd6f4:box=1:boxcolor=0x11111b@0.88:boxborderw=16:x=(w-tw)/2:y=h-90:enable=between(t\\,%.2f\\,%.2f)", (i > 1 ? "," : ""), font, d, i, t[i], t[i + 1] }' "$d/captions")
 ffmpeg -y -loglevel error -i "$d/raw.mp4" -vf "$filter" -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p -movflags +faststart "$video"
-ffmpeg -y -loglevel error -i "$video" -vf 'setpts=PTS/1.5,fps=8,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=none:diff_mode=rectangle' "$out/demo.gif"
+ffmpeg -y -loglevel error -i "$video" -vf 'setpts=PTS/1.5,fps=15,scale=960:-1:flags=lanczos' -c:v libwebp_anim -quality 60 -loop 0 "$out/demo.webp"
 echo "done: $out, $video"

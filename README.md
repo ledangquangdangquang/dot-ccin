@@ -9,7 +9,7 @@
 
 > A keyboard-driven Hyprland + i3 rice for plain Ubuntu (no NixOS), themed Catppuccin Mocha end to end. One Nix flake + Home Manager command rebuilds the whole desktop, and dotfiles are symlinked so edits apply instantly.
 
-![Demo: tiling, dashboard, quick settings, popups, menus, start page](assets/demo.gif)
+![Demo: tiling, dashboard, quick settings, popups, menus, start page](assets/demo.webp)
 
 ## Highlights
 
