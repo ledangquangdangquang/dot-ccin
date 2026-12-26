@@ -208,11 +208,14 @@ fn notify(body: &str) {
 // a single ticker avoids double notifications. shortcut: with the bar not running, the timer
 // never rolls over; move this into a daemon if the bar is ever dropped.
 fn tick() -> io::Result<()> {
+    // waybar runs one `show` per monitor: only one may see the timer expire
+    let lock = fs::File::create(cache("pomodoro-timer.lock"))?;
+    lock.lock()?;
     let Some(t) = Timer::load() else { return Ok(()) };
     if !t.running || t.left() > 0 {
         return Ok(());
     }
-    match t.phase {
+    let message = match t.phase {
         Phase::Work => {
             let mut tasks = load();
             if let Some(task) = tasks.iter_mut().find(|t| t.state == State::Doing) {
@@ -220,13 +223,15 @@ fn tick() -> io::Result<()> {
                 save(&tasks)?;
             }
             Timer::save(Some(Timer::start(Phase::Break, BREAK_SECS)))?;
-            notify("Work session done. Take a 5 minute break.");
+            "Work session done. Take a 5 minute break."
         }
         Phase::Break => {
             Timer::save(None)?;
-            notify("Break over. Back to work!");
+            "Break over. Back to work!"
         }
-    }
+    };
+    drop(lock);
+    notify(message);
     Ok(())
 }
 

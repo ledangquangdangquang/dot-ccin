@@ -122,11 +122,11 @@ Rectangle {
                     spacing: 2
                     T {
                         readonly property int h: clock.hours
-                        text: h < 12 ? "good morning," : h < 18 ? "good afternoon," : "good evening,"
+                        text: h < 5 ? "good evening," : h < 12 ? "good morning," : h < 18 ? "good afternoon," : "good evening,"
                         color: Theme.overlay0
-                        font.pixelSize: 15
+                        font.pixelSize: 16
                     }
-                    T { text: sys.json.user ?? ""; font.pixelSize: 26; font.bold: true }
+                    T { text: sys.json.user ?? ""; font.pixelSize: 22 }
                 }
                 Item { Layout.fillWidth: true }
                 Repeater {
@@ -137,7 +137,7 @@ Rectangle {
                         implicitHeight: 32
                         radius: 10
                         color: Theme.surface0
-                        T { id: chip; anchors.centerIn: parent; text: modelData; color: Theme.subtext0; font.pixelSize: 14 }
+                        T { id: chip; anchors.centerIn: parent; text: modelData; color: Theme.subtext0; font.pixelSize: 16 }
                     }
                 }
             }
@@ -150,11 +150,10 @@ Rectangle {
             Card {
                 id: calCard
                 spacing: 4
-                T { text: root.dayNames[clock.date.getDay()]; color: Theme.overlay0; font.pixelSize: 11 }
+                T { text: root.dayNames[clock.date.getDay()]; color: Theme.overlay0; font.pixelSize: 16 }
                 T {
-                    text: root.monthNames[clock.date.getMonth()] + " " + clock.date.getDate() + " " + clock.date.getFullYear()
+                    text: root.monthNames[clock.date.getMonth()].slice(0, 3) + " " + clock.date.getDate() + " " + clock.date.getFullYear()
                     font.pixelSize: 22
-                    font.bold: true
                     Layout.bottomMargin: 6
                 }
                 RowLayout {
@@ -164,8 +163,7 @@ Rectangle {
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignHCenter
                         text: root.month.title
-                        font.pixelSize: 15
-                        font.bold: true
+                        font.pixelSize: 16
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.calOff = 0 }
                     }
                     Btn { icon: "󰅂"; bg: "transparent"; hoverBg: Theme.surface0; fg: Theme.overlay0; onClicked: root.calOff++ }
@@ -184,7 +182,7 @@ Rectangle {
                             verticalAlignment: Text.AlignVCenter
                             text: modelData
                             color: modelData === "Su" ? Theme.red : Theme.overlay0
-                            font.pixelSize: 11
+                            font.pixelSize: 16
                         }
                     }
                     Repeater {
@@ -203,7 +201,6 @@ Rectangle {
                             T {
                                 anchors.centerIn: parent
                                 text: modelData.d
-                                font.bold: modelData.today
                                 color: modelData.today ? Theme.crust : modelData.other ? Theme.surface1
                                     : modelData.sun ? Theme.red : Theme.subtext0
                             }
@@ -223,8 +220,8 @@ Rectangle {
                     Head { icon: "󰖐"; title: "WEATHER"; accent: Theme.yellow; trailing: "󰍎 " + (weather.json.city ?? "") }
                     RowLayout {
                         spacing: 8
-                        T { text: (weather.json.icon ?? "") + " " + (weather.json.temp ?? "--") + "°"; color: Theme.yellow; font.pixelSize: 26; font.bold: true }
-                        T { text: weather.json.desc ?? "loading…"; color: Theme.overlay0; font.pixelSize: 11; Layout.alignment: Qt.AlignBottom }
+                        T { text: (weather.json.icon ?? "") + " " + (weather.json.temp ?? "--") + "°"; color: Theme.yellow; font.pixelSize: 22 }
+                        T { text: weather.json.desc ?? "loading…"; color: Theme.overlay0; font.pixelSize: 16; Layout.alignment: Qt.AlignBottom }
                     }
                     Grid {
                         id: wgrid
@@ -244,8 +241,8 @@ Rectangle {
                                 required property var modelData
                                 spacing: 0
                                 width: wgrid.width / 3
-                                T { text: modelData[0] + " " + modelData[1]; font.bold: true }
-                                T { text: modelData[2]; color: Theme.overlay0; font.pixelSize: 11 }
+                                T { text: modelData[0] + " " + modelData[1] }
+                                T { text: modelData[2]; color: Theme.overlay0; font.pixelSize: 16 }
                             }
                         }
                     }
@@ -276,8 +273,7 @@ Rectangle {
                 T {
                     Layout.fillWidth: true
                     text: lofi.json.state === "stop" || !lofi.json.state ? "not playing" : lofi.json.title
-                    font.pixelSize: 15
-                    font.bold: true
+                    font.pixelSize: 16
                     elide: Text.ElideRight
                 }
                 ListView {
@@ -305,8 +301,7 @@ Rectangle {
                             text: (parent.current ? "󰎈  " : tma.containsMouse ? "󰐊  " : "󰝚  ")
                                 + modelData.split("/").pop().replace(/\.[^.]+$/, "").replace(/\s*\[[^\]]+\]$/, "")
                             color: parent.current ? Theme.mauve : tma.containsMouse ? Theme.text : Theme.subtext0
-                            font.pixelSize: 12
-                            font.bold: parent.current
+                            font.pixelSize: 16
                             elide: Text.ElideRight
                         }
                         MouseArea {
@@ -331,9 +326,9 @@ Rectangle {
             Card {
                 RowLayout {
                     Layout.fillWidth: true
-                    T { text: "󰄲  TASKS"; color: Theme.green; font.pixelSize: 11; font.bold: true; font.letterSpacing: 2 }
+                    T { text: "󰄲  TASKS"; color: Theme.green; font.pixelSize: 16; font.letterSpacing: 2 }
                     Item { Layout.fillWidth: true }
-                    T { text: (tasks.json.done ?? 0) + "/" + (tasks.json.total ?? 0) + " done"; color: Theme.overlay0; font.pixelSize: 11 }
+                    T { text: (tasks.json.done ?? 0) + "/" + (tasks.json.total ?? 0) + " done"; color: Theme.overlay0; font.pixelSize: 16 }
                     Btn { icon: "󰲸"; bg: "transparent"; hoverBg: Theme.surface0; fg: Theme.overlay0; size: 13
                         onClicked: root.runAndClose(["float-term", "pomodoro-task", "pomodoro-task"]) }
                 }
@@ -342,15 +337,14 @@ Rectangle {
                     Layout.fillWidth: true
                     T {
                         text: tasks.json.timer ?? "25:00"
-                        font.pixelSize: 26
-                        font.bold: true
+                        font.pixelSize: 22
                         color: tasks.json.mode === "break" ? Theme.teal : tasks.json.mode === "work" ? Theme.red : Theme.overlay0
                     }
                     T {
                         Layout.fillWidth: true
                         text: tasks.json.mode === "break" ? "break" : tasks.json.mode !== "work" ? "ready" : tasks.json.running ? "focus" : "paused"
                         color: Theme.overlay0
-                        font.pixelSize: 11
+                        font.pixelSize: 16
                     }
                     Btn { visible: (tasks.json.mode ?? "idle") !== "idle"; icon: "󰓛"; bg: "transparent"; hoverBg: Theme.surface0; fg: Theme.overlay0
                         onClicked: root.run(["pomodoro-task", "stop"]) }
@@ -367,7 +361,7 @@ Rectangle {
                         anchors.fill: parent
                         anchors.leftMargin: 10
                         anchors.rightMargin: 4
-                        T { Layout.fillWidth: true; text: "󱎫  " + (tasks.json.doing ?? ""); color: Theme.green; font.bold: true; elide: Text.ElideRight }
+                        T { Layout.fillWidth: true; text: "󱎫  " + (tasks.json.doing ?? ""); color: Theme.green; elide: Text.ElideRight }
                         Btn { icon: "󰄬"; bg: "transparent"; hoverBg: Theme.surface1; onClicked: root.run(["pomodoro-task", "done"]) }
                     }
                 }

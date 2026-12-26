@@ -40,14 +40,13 @@ ColumnLayout {
         T {
             anchors.centerIn: parent
             text: Math.round(r.value) + "%"
-            font.bold: true
-            font.pixelSize: 12
+            font.pixelSize: 16
         }
     }
     T {
         Layout.alignment: Qt.AlignHCenter
         text: r.label
         color: Theme.overlay0
-        font.pixelSize: 11
+        font.pixelSize: 16
     }
 }

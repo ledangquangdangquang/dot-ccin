@@ -245,6 +245,8 @@ def wifi_qr(uuid):
     if "802-11-wireless.ssid" not in d:
         raise ValueError("không phải profile WiFi")
     km, psk = d.get("802-11-wireless-security.key-mgmt", ""), d.get("802-11-wireless-security.psk", "")
+    if km not in ("", "owe", "wpa-psk", "sae"):
+        raise ValueError("mạng này (WPA-Enterprise/WEP) không chia sẻ bằng mã QR được")
     if km in ("wpa-psk", "sae") and not psk:
         raise ValueError("không đọc được mật khẩu đã lưu (thiếu quyền?)")
     ssid = d["802-11-wireless.ssid"]

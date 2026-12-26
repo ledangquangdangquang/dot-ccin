@@ -844,6 +844,8 @@
       const response = await fetch('feeds.json');
       if (!response.ok) throw new Error(response.status);
       const edition = await response.json();
+      // offline server: keep the last good edition
+      if (!Object.values(edition.feeds).some((feed) => feed.items.length)) throw new Error('no news');
       store.set('newtab-feeds', edition);
       renderEdition(edition);
     } catch {

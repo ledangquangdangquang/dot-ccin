@@ -27,3 +27,12 @@ jobs:
 
       - name: Check flake
         run: nix flake check
+
+      # flake check skips the contents of homeConfigurations
+      - name: Evaluate Home Manager configuration
+        run: nix eval --raw .#homeConfigurations.quang.activationPackage.drvPath
+
+      - name: Self-checks
+        run: |
+          (cd modules/wifimanager && python3 test_app.py)
+          node modules/firefox/test-focus-block.js

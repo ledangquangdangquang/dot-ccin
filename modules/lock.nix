@@ -19,7 +19,8 @@
       # Hyprland: Ubuntu's /usr/bin/hyprlock (system PAM) blurs it itself (dotfiles/hypr/hyprlock.conf)
       if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
         mkdir -p "$cache_dir"
-        stamp="$wallpaper $(stat -c %Y "$wallpaper" 2>/dev/null)"
+        # || true: a deleted wallpaper must not stop the lock (errexit)
+        stamp="$wallpaper $(stat -c %Y "$wallpaper" 2>/dev/null || true)"
         if [ ! -f "$cache_dir/hyprlock.png" ] || [ "$(cat "$cache_dir/hyprlock.src" 2>/dev/null)" != "$stamp" ]; then
           magick "$wallpaper" "$cache_dir/hyprlock.png" && printf '%s' "$stamp" > "$cache_dir/hyprlock.src"
         fi

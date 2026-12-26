@@ -22,10 +22,18 @@
 		"on-scroll-up": "hyprctl dispatch workspace e+1",
 		"on-scroll-down": "hyprctl dispatch workspace e-1"
 	},
-	"custom/user": {
-		"format": "󰌽",
-		"on-click": "menu-launcher",
-		"tooltip-format": "App launcher"
+	// hover the power button to slide out the rest
+	"group/power": {
+		"modules": [
+			"custom/power",
+			"tray",
+			"network",
+			"bluetooth"
+		],
+		"orientation": "horizontal",
+		"drawer": {
+			"transition-left-to-right": false
+		}
 	},
 	"custom/power": {
 		"format": "󰐥",

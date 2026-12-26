@@ -10,7 +10,8 @@
     pkgs.nerd-fonts.noto
     pkgs.nerd-fonts.jetbrains-mono
     pkgs.nerd-fonts.departure-mono
-    pkgs.nerd-fonts.googlesanscode # waybar (mechabar)
+    pkgs.unifont.out # waybar + quickshell text: pixel font with Vietnamese (default outputs lack the fonts)
+    pkgs.nerd-fonts.googlesanscode # waybar + quickshell icons
   ];
 
   catppuccin.gtk = {

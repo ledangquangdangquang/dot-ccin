@@ -11,14 +11,13 @@ RowLayout {
     T {
         text: parent.icon + "  " + parent.title
         color: parent.accent
-        font.pixelSize: 11
-        font.bold: true
+        font.pixelSize: 16
         font.letterSpacing: 2
     }
     Item { Layout.fillWidth: true }
     T {
         text: parent.trailing
         color: Theme.overlay0
-        font.pixelSize: 11
+        font.pixelSize: 16
     }
 }

@@ -69,7 +69,6 @@ bindsym $mod+Return exec --no-startup-id alacritty
 bindsym $mod+grave exec --no-startup-id dropterm
 for_window [class="^dropterm$"] floating enable, resize set 75 ppt 60 ppt, move scratchpad, scratchpad show, move position center
 # Launch Nautilus file manager
-# bindsym $mod+e exec alacritty -e zsh -ic spf
 # bindsym $mod+e exec nautilus
 bindsym $mod+e exec --no-startup-id popup-toggle yazi-popup kitty --class yazi-popup env YAZI_POPUP=1 yazi
 bindsym $mod+Tab focus mode_toggle

@@ -2,26 +2,30 @@
 @import "themes/catppuccin.css";
 
 * {
-	font-family: "GoogleSansCode Nerd Font", monospace;
-	font-size: 15px;
-	font-weight: 500;
+	font-family: "DepartureMono Nerd Font", "Unifont", monospace;
+	font-size: 18px; /* same as the i3 bar; the font's own pixel grid is 11px and 22px */
+	font-weight: bold;
 	color: @m_fg;
 }
 
 #waybar {
-	background-color: @m_shadow;
+	background-color: transparent;
 }
 #waybar > box {
-	margin: 3px;
+	margin: 4px 6px;
+}
+
+/* One floating pill per module group */
+.modules-left,
+.modules-center,
+.modules-right {
+	border: 1px solid @m_outline;
+	border-radius: 16px;
 	background-color: @m_bg_0;
 }
 
 .module {
 	margin-bottom: -1px; /* Vertically align modules */
-}
-
-.modules-center {
-	padding-left: 14px; /* Center center modules */
 }
 
 button {
@@ -39,7 +43,7 @@ button:hover {
 
 tooltip {
 	border: 2px solid @m_border;
-	border-radius: 0;
+	border-radius: 12px;
 	background-color: @m_bg_0;
 }
 tooltip box {
@@ -49,7 +53,7 @@ tooltip box {
 
 menu {
 	border: 2px solid @m_border;
-	border-radius: 0;
+	border-radius: 12px;
 	background-color: @m_bg_0;
 }
 menu menuitem {
@@ -65,34 +69,19 @@ menu separator {
 
 /* Left modules */
 
-#custom-user {
-	padding: 0 16px;
-}
-box:hover > #custom-user { /* https://github.com/Alexays/Waybar/issues/5459 */
-	color: @m_fg_alt;
-}
-
 #workspaces {
-	padding: 0 1px;
-	background-color: @m_bg_1;
+	padding: 0 4px;
 }
 #workspaces button.active label,
 #workspaces button.focused label {
 	color: @m_accent;
 }
 
-#window {
-	margin: -1px 0; /* https://github.com/Alexays/Waybar/issues/2026 */
-	padding-left: 12px;
-}
-
 /* Center modules */
 
 #custom-clock {
-	padding: 0 4px;
-	font-weight: bold;
-	background-color: @m_accent;
-	color: @m_bg_0;
+	padding: 0 14px;
+	color: @m_accent;
 }
 
 #network {
@@ -140,10 +129,6 @@ box:hover > #custom-user { /* https://github.com/Alexays/Waybar/issues/5459 */
 	color: @m_fg_alt;
 }
 
-#pulseaudio,
-#wireplumber {
-	background-color: @m_bg_1;
-}
 #pulseaudio:hover,
 #pulseaudio.output.muted,
 #pulseaudio.input.source-muted,
@@ -152,13 +137,6 @@ box:hover > #custom-user { /* https://github.com/Alexays/Waybar/issues/5459 */
 	color: @m_fg_alt;
 }
 
-#backlight {
-	background-color: @m_bg_2;
-}
-
-#battery {
-	background-color: @m_bg_3;
-}
 #battery.warning {
 	color: @m_warning;
 }
@@ -178,37 +156,4 @@ box:hover > #custom-user { /* https://github.com/Alexays/Waybar/issues/5459 */
 box:hover > #custom-power, /* https://github.com/Alexays/Waybar/issues/5459 */
 #custom-power:hover {
 	background-color: @m_bg_alt;
-}
-
-/* Dividers */
-
-#custom-left,
-#custom-right,
-#custom-left_inverse,
-#custom-right_inverse {
-	font-size: 22.5px;
-}
-
-#custom-left.accent,
-#custom-right.accent {
-	color: @m_accent;
-}
-#custom-left.bg_1,
-#custom-right.bg_1 {
-	color: @m_bg_1;
-}
-#custom-left.bg_2,
-#custom-right.bg_2 {
-	background-color: @m_bg_1;
-	color: @m_bg_2;
-}
-#custom-left.bg_3,
-#custom-right.bg_3 {
-	background-color: @m_bg_2;
-	color: @m_bg_3;
-}
-
-#custom-left_inverse.bg_3,
-#custom-right_inverse.bg_3 {
-	color: @m_bg_3;
 }

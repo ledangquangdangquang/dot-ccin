@@ -1,12 +1,9 @@
 # Zsh configuration (editable - linked from dotfiles/zsh/.zshrc)
 # fastfetch
-export PATH="$PATH:Y"
 export PATH="$HOME/bin:$HOME/.local/bin:$PATH"
 export PATH="$HOME/.opencode/bin:$PATH"
 export PATH="$PATH:/snap/bin"
 #export PYTHONPATH="/usr/lib/python3/dist-packages:$PYTHONPATH"
-export LD_LIBRARY_PATH="/usr/lib:$LD_LIBRARY_PATH"
-# export LD_LIBRARY_PATH="/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH"
 eval "$(starship init zsh)"
 # Tiled windows resize right after the shell starts, leaving the missing-newline "%" mark behind
 PROMPT_EOL_MARK=''
@@ -67,26 +64,6 @@ ZSH_HIGHLIGHT_STYLES[history-expansion]='fg=#f9e2af,bold'      # yellow
 
 # Comments
 ZSH_HIGHLIGHT_STYLES[comment]='fg=#6c7086,italic'              # overlay0
-spf() {
-  os=$(uname -s)
-
-  # Linux
-  if [[ "$os" == "Linux" ]]; then
-    export SPF_LAST_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/superfile/lastdir"
-  fi
-
-  # macOS
-  if [[ "$os" == "Darwin" ]]; then
-    export SPF_LAST_DIR="$HOME/Library/Application Support/superfile/lastdir"
-  fi
-
-  command superfile "$@"
-
-  [ ! -f "$SPF_LAST_DIR" ] || {
-    . "$SPF_LAST_DIR"
-    rm -f -- "$SPF_LAST_DIR" > /dev/null
-  }
-}
 # =========================================================
 # Sửa lại function y() cho Yazi: cd vào thư mục đã chọn
 # =========================================================
@@ -134,7 +111,7 @@ alias rm='rm -i'
 alias c='clear'
 alias h='history'
 alias df='df -h'
-alias du='du -sh *'
+alias du='du -sh'
 alias free='free -h'
 
 # ===== Package =====

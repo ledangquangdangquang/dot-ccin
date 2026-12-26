@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Shown instead of entertainment pages in focus mode (modules/firefox/focus-block.js) -->
+<!-- Shown instead of entertainment pages in focus mode (modules/firefox/focus-block.js); data: /focus.json (newtab-server.py) -->
 <html lang="en">
 <meta charset="utf-8" />
 <title>Focus mode</title>
@@ -8,23 +8,73 @@
     font-family: 'Departure Mono';
     src: url('DepartureMono-Regular.woff2') format('woff2');
   }
-  body { margin: 0; height: 100vh; display: grid; place-content: center; text-align: center;
-    background: #162325; color: #fff; font: 20px 'Departure Mono', monospace; }
+  body { margin: 0; min-height: 100vh; box-sizing: border-box; padding: 32px; display: grid; place-content: center; gap: 24px;
+    background: #162325; color: #fff; font: 18px/1.5 monospace; }
   canvas { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; }
-  main { padding: 24px 48px; border-radius: 20px; background: rgb(14 17 35 / 80%); }
-  h1 { margin: 0; font-size: 56px; font-weight: 400; }
-  h1, kbd { color: #fda200; font-family: inherit; }
+  main, article { border-radius: 20px; background: rgb(14 17 35 / 80%); }
+  main { padding: 24px 48px; text-align: center; }
+  h1 { margin: 0; font: 56px 'Departure Mono', monospace; }
+  h1, h2, kbd { color: #fda200; }
+  kbd { font-family: inherit; }
+  #cheer { font-size: 22px; }
+  small { color: #b3c2c4; }
+  #notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; width: min(1100px, 100vw - 64px); }
+  article { padding: 16px 24px; max-height: 45vh; overflow: auto; scrollbar-width: thin; scrollbar-color: #4a5f62 transparent; }
+  h2 { margin: 0 0 8px; font-size: 18px; }
+  pre { margin: 0; font: 15px/1.5 monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>
 <canvas id="swirl" aria-hidden="true"></canvas>
 <main>
-  <h1>Focus mode</h1>
-  <p>News and entertainment are off. Back to work!</p>
-  <p><kbd>Mod + f</kbd> turns focus mode off and brings your pages back.</p>
+  <div id="label" hidden>Focused for</div>
+  <h1 id="time">Focus mode</h1>
+  <p id="cheer">Back to work!</p>
+  <small><kbd>Mod + f</kbd> turns focus mode off and brings your pages back</small>
 </main>
+<section id="notes" aria-label="Notes"></section>
 <script src="swirl.js"></script>
 <script>
   // follows "Animate swirl" in the new tab settings
   const settings = JSON.parse(localStorage.getItem('newtab-settings')) || {};
-  createSwirl(document.querySelector('#swirl'), () => settings.motion !== false).start();
+  const $ = (selector) => document.querySelector(selector);
+  createSwirl($('#swirl'), () => settings.motion !== false).start();
+
+  // [from minute, message]
+  const CHEERS = [
+    [0, 'Starting is the hardest part, and you just did it!'],
+    [5, 'You are warming up. One small step at a time.'],
+    [15, 'Nice! You are really in the zone.'],
+    [25, 'A full pomodoro! Rest your eyes, then keep going.'],
+    [45, 'Awesome! Tomorrow you will thank you.'],
+    [60, 'Over an hour. Be proud of yourself!'],
+    [90, 'What stamina! Stand up, stretch, drink some water.'],
+    [120, 'Incredible! Taking a break is part of the work too.'],
+  ];
+  const cheer = (minutes) => CHEERS.findLast(([from]) => minutes >= from)[1];
+  const duration = (minutes) => (minutes < 60 ? '' : `${Math.floor(minutes / 60)}h `) + `${minutes % 60} min`;
+  console.assert(cheer(24) === CHEERS[2][1] && cheer(500) === CHEERS[7][1] && duration(59) === '59 min' && duration(125) === '2h 5 min');
+
+  let shown = '';
+  async function update() {
+    const { since, notes } = await (await fetch('/focus.json')).json();
+    if (since) {
+      const minutes = Math.max(0, Math.floor((Date.now() / 1000 - since) / 60));
+      $('#label').hidden = false;
+      $('#time').textContent = duration(minutes);
+      $('#cheer').textContent = cheer(minutes);
+      document.title = `Focus · ${duration(minutes)}`;
+    }
+    if (shown === (shown = JSON.stringify(notes))) return; // unchanged: keep the scroll position
+    $('#notes').replaceChildren(...notes.map(({ name, text }) => {
+      const card = document.createElement('article');
+      card.tabIndex = 0; // scrollable with the keyboard
+      card.append(document.createElement('h2'), document.createElement('pre'));
+      card.firstChild.textContent = name;
+      card.lastChild.textContent = text;
+      return card;
+    }));
+  }
+  const refresh = () => update().catch(console.error); // server restarting: next round
+  refresh();
+  setInterval(refresh, 10000);
 </script>
 </html>

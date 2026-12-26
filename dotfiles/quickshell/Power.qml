@@ -16,7 +16,7 @@ Rectangle {
     color: Qt.alpha(Theme.crust, 0.96)
     border.color: Theme.surface0
     radius: 18
-    implicitWidth: 380
+    implicitWidth: 440
     implicitHeight: col.implicitHeight + 28
 
     Poll { id: sys; command: [root.scripts + "sys"]; interval: 60000; active: root.active }
@@ -217,7 +217,7 @@ Rectangle {
             Layout.alignment: Qt.AlignHCenter
             text: "󰀄 " + (sys.json.user ?? "") + " · up " + (sys.json.uptime ?? "")
             color: Theme.overlay0
-            font.pixelSize: 11
+            font.pixelSize: 16
         }
     }
 }

@@ -32,7 +32,7 @@
         grab() {
           sleep "$delay"
           if [ "''${1:-}" = -s ]; then
-            region="$(slurp)" || exit 0
+            region="$(slurp)" || return 1
             grim -g "$region" -
           else
             grim -
@@ -54,7 +54,11 @@
           grab | satty --filename - --fullscreen --output-filename "$screenshot_file" --copy-command "$copy_cmd"
           ;;
         copy)
-          grab -s | clip -t image/png
+          # through a file: a cancelled pick must not empty the clipboard
+          shot="$(mktemp)"
+          trap 'rm -f "$shot"' EXIT
+          grab -s >"$shot" || exit 0
+          clip -t image/png <"$shot"
           notify-send \
             --app-name="Screenshot" \
             --expire-time=2500 \
@@ -109,6 +113,10 @@
       wait "$pid" || true
       rm -f "$pidfile"
       pkill -RTMIN+9 waybar || true
+      if [ ! -s "$base.mp4" ]; then
+        notify-send -a Screenrec -u critical -t 4000 -h string:x-dunst-stack-tag:screenrec "Recording failed" "No video was written"
+        exit 1
+      fi
       out="$base.mp4"
       if [ "$mode" = gif ]; then
         ffmpeg -y -loglevel error -i "$base.mp4" \

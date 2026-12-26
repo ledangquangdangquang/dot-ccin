@@ -35,4 +35,10 @@ for bad in ["", "-x.com", "a b.com", "localhost", "x.com;rm", "@1.1.1.1"]:
         raise AssertionError(bad)
     except ValueError:
         pass
+app.conn_dump = lambda uuid, secrets: {"802-11-wireless.ssid": "eduroam", "802-11-wireless-security.key-mgmt": "wpa-eap"}
+try:
+    app.wifi_qr("x")
+    raise AssertionError("should reject enterprise wifi")
+except ValueError:
+    pass
 print("ping/qr/dns ok")

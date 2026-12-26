@@ -243,8 +243,7 @@
         exit 2
       fi
       mkdir -p "$dest"
-      # write in place (not ln/mv): inotify watchers (alacritty, quickshell) see the change
-      # unchanged files are skipped and the rest replaced atomically: Hyprland auto-reloads a sourced file
+      # unchanged files are skipped and the rest replaced atomically (copies, not symlinks): Hyprland auto-reloads a sourced file
       # the moment it is truncated and would lose every $color
       for f in "$src/$flavor"/*; do
         out="$dest/''${f##*/}"

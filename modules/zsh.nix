@@ -1,4 +1,4 @@
-{user, ...}: {
+_: {
   # Catppuccin Mocha fzf; a session variable (not .zshrc) so i3 popups like the note picker get it too
   home.sessionVariables.FZF_DEFAULT_OPTS = builtins.concatStringsSep " " [
     "--color=bg+:#313244,bg:-1,spinner:#F5E0DC,hl:#F38BA8"
@@ -23,7 +23,7 @@
     shellAliases = {
       t = "tmux new-session -A -s main";
       neofetch = "fastfetch"; # neofetch is unmaintained; fastfetch is installed (dotfiles/fastfetch)
-      rebuild = "nix flake check && nix run --inputs-from . home-manager -- switch --flake .#${user}";
+      rebuild = "maint-run rebuild"; # modules/maint.nix
     };
   };
 }

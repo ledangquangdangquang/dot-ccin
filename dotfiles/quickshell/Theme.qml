@@ -6,7 +6,7 @@ import Quickshell.Io
 // Catppuccin palette from ~/.config/theme/quickshell.json (theme-switch, modules/theme.nix);
 // reloads live when the flavor changes, Mocha until the file is read
 Singleton {
-    readonly property string font: "GoogleSansCode Nerd Font"
+    readonly property string font: "DepartureMono Nerd Font"
     readonly property color crust: c.crust
     readonly property color mantle: c.mantle
     readonly property color base: c.base

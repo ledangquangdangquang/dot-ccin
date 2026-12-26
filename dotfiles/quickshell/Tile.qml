@@ -38,14 +38,14 @@ Rectangle {
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 0
-                T { Layout.fillWidth: true; text: t.title; color: t.fg; font.bold: true; elide: Text.ElideRight }
+                T { Layout.fillWidth: true; text: t.title; color: t.fg; elide: Text.ElideRight }
                 T {
                     Layout.fillWidth: true
                     visible: t.sub !== ""
                     text: t.sub
                     color: t.fg
                     opacity: 0.75
-                    font.pixelSize: 11
+                    font.pixelSize: 16
                     elide: Text.ElideRight
                 }
             }

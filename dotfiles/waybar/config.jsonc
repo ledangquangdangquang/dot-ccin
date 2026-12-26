@@ -11,19 +11,11 @@
 	"include": ["~/.config/waybar/modules/*.jsonc"],
 
 	"modules-left": [
-		"custom/user",
-
-		"custom/left#bg_1",
-		"hyprland/workspaces",
-		"custom/right#bg_1",
-
-		"hyprland/window"
+		"hyprland/workspaces"
 	],
 
 	"modules-center": [
-		"custom/left#accent",
-		"custom/clock",
-		"custom/right#accent"
+		"custom/clock"
 	],
 
 	"modules-right": [
@@ -32,20 +24,13 @@
 		"custom/lofi",
 		"mpris",
 
-		"custom/left#bg_1",
 		"group/pulseaudio",
 
-		"custom/left#bg_2",
 		"backlight",
 
-		"custom/left#bg_3",
 		"battery",
-		"custom/left_inverse#bg_3",
 
 		"privacy",
-		"tray",
-		"network",
-		"bluetooth",
-		"custom/power"
+		"group/power"
 	]
 }

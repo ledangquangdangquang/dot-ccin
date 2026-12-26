@@ -17,6 +17,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 PORT = int(os.environ.get("NEWTAB_PORT", "8918"))
 DIRECTORY = os.environ.get("NEWTAB_DIR", os.path.expanduser("~/.config/newtab"))
 FOCUS_FLAG = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "focus-mode")  # set by focus-mode (Mod+f)
+NOTES = os.path.expanduser("~/notes")  # sticky-note (Mod+n)
 THEME_CSS = os.path.expanduser("~/.config/theme/newtab.css")
 UA = "newtab-feed/1.0 (personal start page)"
 TTL = 5 * 60  # seconds a fetched set of feeds is reused
@@ -168,8 +169,22 @@ def feeds():
         if time.time() - fetched_at > TTL:
             with ThreadPoolExecutor(len(SOURCES)) as pool:
                 list(pool.map(refresh, SOURCES))
-            fetched_at = time.time()
+            if any(not feed["error"] for feed in cache.values()):  # offline: try again on the next request
+                fetched_at = time.time()
         return {"at": int(fetched_at), "feeds": cache}
+
+
+def focus():
+    """When focus mode was turned on (null: off) and the sticky notes, last edited first."""
+    notes = []
+    for name in os.listdir(NOTES) if os.path.isdir(NOTES) else []:
+        path = os.path.join(NOTES, name)
+        if name.endswith(".md") and not name.startswith(".") and os.path.isfile(path):
+            with open(path, encoding="utf-8", errors="replace") as file:
+                notes.append({"name": name[:-3], "text": file.read().strip(), "ts": os.path.getmtime(path)})
+    notes.sort(key=lambda note: note["ts"], reverse=True)
+    since = os.path.getmtime(FOCUS_FLAG) if os.path.exists(FOCUS_FLAG) else None
+    return {"since": since, "notes": [note for note in notes if note["text"]]}
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -187,9 +202,13 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_header("Location", "/focus.html")
             self.send_header("Content-Length", "0")
             return self.end_headers()
-        if self.path.split("?")[0] != "/feeds.json":
+        source = {"/feeds.json": feeds, "/focus.json": focus}.get(self.path.split("?")[0])
+        if not source:
             return super().do_GET()
-        body = json.dumps(feeds(), ensure_ascii=False).encode()
+        # notes are private: refuse other host names, so a website can't reach them by DNS rebinding
+        if self.headers.get("Host") != f"127.0.0.1:{PORT}":
+            return self.send_error(403)
+        body = json.dumps(source(), ensure_ascii=False).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))

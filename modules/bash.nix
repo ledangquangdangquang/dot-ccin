@@ -1,4 +1,4 @@
-{user, ...}: {
+_: {
   programs.bash = {
     enable = true;
     bashrcExtra = ''
@@ -8,7 +8,7 @@
     shellAliases = {
       c = "clear";
       neofetch = "fastfetch";
-      rebuild = "nix flake check && nix run --inputs-from . home-manager -- switch --flake .#${user}";
+      rebuild = "maint-run rebuild"; # modules/maint.nix
     };
   };
 }
