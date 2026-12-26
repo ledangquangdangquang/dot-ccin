@@ -1,48 +1,20 @@
 {
   config,
   lib,
-  pkgs,
-  menu,
   ...
 }: let
-  # Desktop color files for every Catppuccin flavor, generated from the official palette.
-  # theme-switch copies one flavor into ~/.config/theme/, which the apps import:
-  # alacritty, kitty, rofi, waybar + swayosd, quickshell, dunst, Hyprland + hyprlock,
-  # i3 (X resources) and i3status-rust. GTK, Firefox, nvim, starship... stay Mocha.
-  palette = lib.importJSON "${config.catppuccin.sources.palette}/palette.json";
-  flavors = ["mocha" "macchiato" "frappe" "latte"];
-  names = builtins.attrNames palette.mocha.colors;
+  # Catppuccin Mocha color files in ~/.config/theme/, generated from the official palette. Imported by
+  # alacritty, kitty, rofi, waybar + swayosd, quickshell, dunst, Hyprland + hyprlock, i3 (X resources),
+  # i3status-rust and the Firefox new tab page.
+  p = (lib.importJSON "${config.catppuccin.sources.palette}/palette.json").mocha.colors;
+  names = builtins.attrNames p;
   themeDir = "${config.xdg.configHome}/theme";
+  c = n: p.${n}.hex;
+  bare = n: lib.removePrefix "#" (c n);
+  rgb = n: "${toString p.${n}.rgb.r}, ${toString p.${n}.rgb.g}, ${toString p.${n}.rgb.b}";
+  lines = f: lib.concatMapStrings (n: f n + "\n") names;
 
-  files = flavor: let
-    p = palette.${flavor}.colors;
-    c = n: p.${n}.hex;
-    bare = n: lib.removePrefix "#" (c n);
-    rgb = n: "${toString p.${n}.rgb.r}, ${toString p.${n}.rgb.g}, ${toString p.${n}.rgb.b}";
-    lines = f: lib.concatMapStrings (n: f n + "\n") names;
-    # terminal black/white: Latte (light) swaps them to keep contrast
-    light = flavor == "latte";
-    black = c (
-      if light
-      then "subtext1"
-      else "surface1"
-    );
-    brightBlack = c (
-      if light
-      then "subtext0"
-      else "surface2"
-    );
-    white = c (
-      if light
-      then "surface2"
-      else "subtext1"
-    );
-    brightWhite = c (
-      if light
-      then "surface1"
-      else "subtext0"
-    );
-  in {
+  files = {
     "alacritty.toml" = ''
       [colors.primary]
       background = "${c "base"}"
@@ -83,24 +55,24 @@
       background = "${c "rosewater"}"
 
       [colors.normal]
-      black = "${black}"
+      black = "${c "surface1"}"
       red = "${c "red"}"
       green = "${c "green"}"
       yellow = "${c "yellow"}"
       blue = "${c "blue"}"
       magenta = "${c "pink"}"
       cyan = "${c "teal"}"
-      white = "${white}"
+      white = "${c "subtext1"}"
 
       [colors.bright]
-      black = "${brightBlack}"
+      black = "${c "surface2"}"
       red = "${c "red"}"
       green = "${c "green"}"
       yellow = "${c "yellow"}"
       blue = "${c "blue"}"
       magenta = "${c "pink"}"
       cyan = "${c "teal"}"
-      white = "${brightWhite}"
+      white = "${c "subtext0"}"
 
       [[colors.indexed_colors]]
       index = 16
@@ -136,8 +108,8 @@
       mark2_background ${c "mauve"}
       mark3_foreground ${c "base"}
       mark3_background ${c "sapphire"}
-      color0  ${black}
-      color8  ${brightBlack}
+      color0  ${c "surface1"}
+      color8  ${c "surface2"}
       color1  ${c "red"}
       color9  ${c "red"}
       color2  ${c "green"}
@@ -150,8 +122,8 @@
       color13 ${c "pink"}
       color6  ${c "teal"}
       color14 ${c "teal"}
-      color7  ${white}
-      color15 ${brightWhite}
+      color7  ${c "subtext1"}
+      color15 ${c "subtext0"}
     '';
 
     "rofi.rasi" = ''
@@ -169,11 +141,7 @@
     "quickshell.json" = builtins.toJSON (lib.genAttrs names c);
 
     # Firefox new tab page (served as /theme.css by modules/firefox/newtab-server.py)
-    "newtab.css" = ":root {\n  color-scheme: ${
-      if light
-      then "light"
-      else "dark"
-    };\n${lines (n: "  --${n}: ${c n};")}}\n";
+    "newtab.css" = ":root {\n  color-scheme: dark;\n${lines (n: "  --${n}: ${c n};")}}\n";
 
     "dunst.conf" = ''
       [global]
@@ -214,73 +182,21 @@
       separator_fg = "auto"
     '';
   };
-
-  themeFiles = lib.listToAttrs (lib.concatMap (flavor:
-    lib.mapAttrsToList (name: text: {
-      name = "ccin-theme/${flavor}/${name}";
-      value.text = text;
-    }) (files flavor))
-  flavors);
-
-  # theme-switch [FLAVOR]: no argument opens a picker; `apply` re-copies the current flavor (activation)
-  themeSwitch = pkgs.writeShellApplication {
-    name = "theme-switch";
-    runtimeInputs = [menu pkgs.coreutils pkgs.diffutils pkgs.dunst pkgs.libnotify pkgs.procps pkgs.xrdb];
-    text = ''
-      src="${config.xdg.dataHome}/ccin-theme"
-      dest="${themeDir}"
-      flavor="''${1:-}"
-      quiet=0
-      if [ "$flavor" = apply ]; then
-        flavor="$(cat "$dest/flavor" 2>/dev/null || echo mocha)"
-        quiet=1
-      fi
-      if [ -z "$flavor" ]; then
-        flavor="$(printf '%s\n' ${lib.concatStringsSep " " flavors} | menu --prompt='Theme ❯ ' --lines=4 --width=24)" || exit 0
-      fi
-      if [ ! -d "$src/$flavor" ]; then
-        echo "Usage: theme-switch [${lib.concatStringsSep "|" flavors}|apply]" >&2
-        exit 2
-      fi
-      mkdir -p "$dest"
-      # unchanged files are skipped and the rest replaced atomically (copies, not symlinks): Hyprland auto-reloads a sourced file
-      # the moment it is truncated and would lose every $color
-      for f in "$src/$flavor"/*; do
-        out="$dest/''${f##*/}"
-        cmp -s "$f" "$out" && continue
-        cat "$f" >"$out.tmp"
-        mv -f "$out.tmp" "$out"
-      done
-      echo "$flavor" >"$dest/flavor"
-      [ "$quiet" = 1 ] && exit 0
-
-      pkill -USR1 kitty || true # kitty: reload config
-      pkill -USR2 waybar || true # waybar: reload config + style (no -x: comm is .waybar-wrapped)
-      dunstctl reload || true
-      if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
-        hyprctl reload >/dev/null || true # stale signature: Hyprland not running
-        # swayosd reads its CSS only at start
-        if pkill -x '\.?swayosd-server'; then # nix wrapper: comm is .swayosd-server
-          setsid -f swayosd-server >/dev/null 2>&1
-        fi
-      elif pgrep -x i3 >/dev/null; then
-        xrdb -merge "$dest/Xresources"
-        i3-msg reload >/dev/null
-      fi
-      notify-send -a Theme -t 2000 -h string:x-dunst-stack-tag:theme "Theme" "Catppuccin $flavor"
-    '';
-  };
 in {
-  home.packages = [themeSwitch];
-
-  xdg.dataFile = themeFiles;
-
-  xdg.configFile = {
-    # dunst has no include: drop-ins after dunstrc override its colors
-    "dunst/dunstrc.d/99-theme.conf".source = config.lib.file.mkOutOfStoreSymlink "${themeDir}/dunst.conf";
-    # i3status-rust looks up `theme = "current"` here
-    "i3status-rust/themes/current.toml".source = config.lib.file.mkOutOfStoreSymlink "${themeDir}/i3status.toml";
-  };
+  xdg.configFile =
+    # force: replaces the plain copies the removed theme-switch left there
+    lib.mapAttrs' (name: text:
+      lib.nameValuePair "theme/${name}" {
+        inherit text;
+        force = true;
+      })
+    files
+    // {
+      # dunst has no include: drop-ins after dunstrc override its colors
+      "dunst/dunstrc.d/99-theme.conf".source = config.lib.file.mkOutOfStoreSymlink "${themeDir}/dunst.conf";
+      # i3status-rust looks up `theme = "current"` here
+      "i3status-rust/themes/current.toml".source = config.lib.file.mkOutOfStoreSymlink "${themeDir}/i3status.toml";
+    };
 
   # i3: set_from_resource reads these (Ubuntu's Xsession merges ~/.Xresources at login)
   home.file.".Xresources".text = ''
@@ -289,8 +205,4 @@ in {
 
   # replaced by the drop-in above
   catppuccin.dunst.enable = false;
-
-  home.activation.themeApply = lib.hm.dag.entryAfter ["linkGeneration"] ''
-    run ${themeSwitch}/bin/theme-switch apply
-  '';
 }

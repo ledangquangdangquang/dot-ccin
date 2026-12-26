@@ -5,7 +5,7 @@ See [architecture.html](architecture.html) for an interactive diagram of this fl
 This repository is a Home Manager configuration for the user selected in
 `flake.nix` on a non-NixOS Ubuntu system. Nix builds the packages and generated commands, while
 Home Manager writes user-level configuration and links application dotfiles.
-i3 (X11, installed by Ubuntu) is the window manager; this repo configures the tools around it.
+i3 (X11) and Hyprland (Wayland), both installed by Ubuntu, are the window managers; this repo configures them and the tools around them.
 
 ## Evaluation Flow
 
@@ -38,8 +38,8 @@ settings. `modules/default.nix` is the index for all feature modules.
 | Machine-specific values | `hostMain` in `flake.nix` | `~/.config/i3/host.conf` (audio sink, xrandr layout) |
 | Shells and terminal multiplexer | `modules/zsh.nix`, `modules/bash.nix`, `modules/tmux.nix` | Shell initialization, aliases, and tmux configuration |
 | Firefox | `modules/firefox/` | Wrapped Firefox, policies, profile preferences, and CSS |
-| New tab page | `dotfiles/newtab/`, `modules/firefox/newtab-server.py` | `newtab-server` user service on `127.0.0.1:8918`: the page, `/feeds.json` (news fetched server-side), `/theme.css` (current `theme-switch` flavor) and `/balatro/` (Balatro start page); themes and options in its gear settings popover |
-| Desktop colors | `modules/theme.nix` | Every Catppuccin flavor under `~/.local/share/ccin-theme/`, the picked one copied to `~/.config/theme/` |
+| New tab page | `dotfiles/newtab/`, `modules/firefox/newtab-server.py` | `newtab-server` user service on `127.0.0.1:8918`: the page, `/feeds.json` (news fetched server-side), `/theme.css` (Catppuccin Mocha) and `/balatro/` (Balatro start page); themes and options in its gear settings popover |
+| Desktop colors | `modules/theme.nix` | Catppuccin Mocha color files in `~/.config/theme/` |
 | Desktop helpers | Focused modules described below | Commands installed into the user profile |
 
 `modules/dotfiles.nix` uses `mkOutOfStoreSymlink`, so linked application files
@@ -70,7 +70,6 @@ with its runtime dependencies and exposes the resulting command through
 | `fuzzyvim` | `modules/fuzzyvim.nix` | Find a project file with ripgrep/Fzf and open it in Neovim |
 | `notification-sound` | `modules/notifications.nix` | Duck active audio, play the notification sound, then restore volume |
 | `system-control` | `modules/notifications.nix` | Control brightness, volume, Caps Lock indication, and night light |
-| `theme-switch` | `modules/theme.nix` | Pick a Catppuccin flavor and reload the apps that read it (the new tab picks it up when next opened) |
 | `nix-cleanup` | `modules/nix-cleanup.nix` | Remove old user-profile history and collect the Nix store |
 
 Bindings and autostart behavior for these helpers belong in

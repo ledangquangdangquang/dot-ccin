@@ -192,7 +192,7 @@ class Handler(SimpleHTTPRequestHandler):
         super().__init__(*args, directory=DIRECTORY, **kwargs)
 
     def translate_path(self, path):
-        if path.split("?")[0] == "/theme.css":  # colors of the flavor picked by theme-switch
+        if path.split("?")[0] == "/theme.css":  # Catppuccin Mocha (modules/theme.nix)
             return THEME_CSS
         return super().translate_path(path)
 

@@ -1,5 +1,5 @@
 [theme]
-# ~/.config/i3status-rust/themes/current.toml: Catppuccin flavor from theme-switch
+# ~/.config/i3status-rust/themes/current.toml: Catppuccin Mocha (modules/theme.nix)
 theme = "current"
 [theme.overrides]
 separator = ""

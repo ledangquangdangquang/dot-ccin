@@ -1,4 +1,4 @@
-/* Catppuccin Rasi theme for Rofi 2.0; palette (flavor) from theme-switch */
+/* Catppuccin Rasi theme for Rofi 2.0; palette from modules/theme.nix */
 @import "~/.config/theme/rofi.rasi"
 * {
     background-color:            transparent;

@@ -1,4 +1,4 @@
-# Catppuccin palette from X resources (theme-switch); defaults = Mocha
+# Catppuccin palette from X resources (modules/theme.nix); defaults = Mocha
 set_from_resource $rosewater ctp.rosewater #f5e0dc
 set_from_resource $flamingo ctp.flamingo #f2cdcd
 set_from_resource $pink ctp.pink #f5c2e7
@@ -116,8 +116,6 @@ bindsym Ctrl+F9 exec --no-startup-id system-control night-cooler
 bindsym $mod+F10 exec --no-startup-id system-control airplane
 # Wallpaper picker
 bindsym $mod+p exec --no-startup-id wallpaper-menu
-# Catppuccin flavor picker (Mocha / Macchiato / Frappe / Latte)
-bindsym $mod+Shift+p exec --no-startup-id theme-switch
 # Display management
 bindsym $mod+Shift+m exec --no-startup-id display-menu
 # Audio output picker

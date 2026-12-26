@@ -1,5 +1,5 @@
-/* swayosd (Hyprland volume/brightness OSD); palette from theme-switch */
-@import url("palette.css"); /* -> ~/.config/theme/waybar.css (theme-switch) */
+/* swayosd (Hyprland volume/brightness OSD); palette from modules/theme.nix */
+@import url("palette.css"); /* -> ~/.config/theme/waybar.css (modules/theme.nix) */
 window#osd {
   border-radius: 999px;
   border: 1px solid @lavender;

@@ -3,8 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Catppuccin palette from ~/.config/theme/quickshell.json (theme-switch, modules/theme.nix);
-// reloads live when the flavor changes, Mocha until the file is read
+// Catppuccin palette from ~/.config/theme/quickshell.json (modules/theme.nix)
 Singleton {
     readonly property string font: "DepartureMono Nerd Font"
     readonly property color crust: c.crust
