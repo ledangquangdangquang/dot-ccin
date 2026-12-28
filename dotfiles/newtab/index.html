@@ -19,6 +19,7 @@
     applyLook(JSON.parse(localStorage.getItem('newtab-settings')) || {});
   } catch {}
 </script>
+<script src="photo.js"></script>
 <link rel="stylesheet" href="/theme.css" />
 <link rel="preload" href="Gelasio-Bold.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="NotoSerifDisplay-Bold.woff2" as="font" type="font/woff2" crossorigin />
@@ -128,6 +129,7 @@
     --color-rule: #4a5f62;
     --color-rule-soft: #34474a;
     --color-accent: #fda200;
+    --panel: #0e1123;
     --font-mast: 'Departure Mono', monospace;
     color-scheme: dark;
   }
@@ -142,18 +144,25 @@
   :root[data-theme='balatro'] #swirl {
     display: block;
   }
+  /* own background picture: replaces the page color and the swirl */
+  :root[data-photo] {
+    background: center / cover fixed;
+  }
+  :root[data-photo] #swirl {
+    display: none;
+  }
   /* glass panels, as balatro/'s settings panel */
-  :root[data-theme='balatro'] .mast,
-  :root[data-theme='balatro'] .front > section,
-  :root[data-theme='balatro'] .back > section,
-  :root[data-theme='balatro'] .colophon,
-  :root[data-theme='balatro'] .settings {
+  :root:is([data-theme='balatro'], [data-photo]) .mast,
+  :root:is([data-theme='balatro'], [data-photo]) .front > section,
+  :root:is([data-theme='balatro'], [data-photo]) .back > section,
+  :root:is([data-theme='balatro'], [data-photo]) .colophon,
+  :root:is([data-theme='balatro'], [data-photo]) .settings {
     padding: var(--space-md) var(--space-lg);
     border: 0;
     border-radius: 20px;
     outline: 1.5px solid color-mix(in srgb, #b3beec 10%, transparent);
     outline-offset: -1.5px;
-    background: color-mix(in srgb, #0e1123 80%, transparent);
+    background: color-mix(in srgb, var(--panel, var(--color-paper)) 80%, transparent);
     backdrop-filter: blur(12px);
     box-shadow: 4px 4px 24px 0 color-mix(in srgb, #1d2a5d 40%, transparent);
   }
@@ -169,17 +178,17 @@
     filter: blur(var(--swirl-blur));
     transform: scale(1.06); /* hides the blur's faded edges */
   }
-  :root[data-theme='balatro'] .front,
-  :root[data-theme='balatro'] .back {
+  :root:is([data-theme='balatro'], [data-photo]) .front,
+  :root:is([data-theme='balatro'], [data-photo]) .back {
     gap: var(--space-md);
     padding-top: 0;
     border-top: 0;
   }
-  :root[data-theme='balatro'] .sec-head {
+  :root:is([data-theme='balatro'], [data-photo]) .sec-head {
     padding-top: 0;
     border-top: 0;
   }
-  :root[data-theme='balatro'] .rule-double {
+  :root:is([data-theme='balatro'], [data-photo]) .rule-double {
     display: none;
   }
   :root[data-theme='balatro'] .index {
@@ -325,6 +334,9 @@
     outline: var(--rule-thick) solid var(--color-accent);
     outline-offset: 2px;
   }
+  .gear.photo {
+    right: calc(28px + 2.25rem);
+  }
   .gear svg {
     width: 18px;
     height: 18px;
@@ -367,6 +379,7 @@
     border-top: var(--rule-hair) solid var(--color-rule-soft);
     color: var(--color-ink-3);
   }
+  :root[data-photo] .swirl-only,
   :root:not([data-theme='balatro']) .balatro-only {
     display: none;
   }
@@ -943,13 +956,17 @@
     $('#out-size').value = `${settings.size}%`;
     $('#out-blur').value = `${settings.blur}px`;
     swirl.stop();
-    if (settings.theme === 'balatro') swirl.start(); // draws one still frame when motion is off
+    if (settings.theme === 'balatro' && !photo) swirl.start(); // draws one still frame when motion is off
   }
   update();
+  setupPhoto($('#photo')); // photo.js
 </script>
 
 <canvas id="swirl" aria-hidden="true"></canvas>
 
+<button class="gear photo" id="photo" type="button">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></svg>
+</button>
 <button class="gear" type="button" popovertarget="settings" aria-label="Settings">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>
 </button>
@@ -967,8 +984,8 @@
   </label>
   <div class="balatro-only">
     <h3>Balatro background</h3>
-    <label class="row">Animate swirl <input id="set-motion" type="checkbox" /></label>
-    <label class="row"><span>Soften <output id="out-blur"></output></span>
+    <label class="row swirl-only">Animate swirl <input id="set-motion" type="checkbox" /></label>
+    <label class="row swirl-only"><span>Soften <output id="out-blur"></output></span>
       <input id="set-blur" type="range" min="0" max="16" step="1" />
     </label>
     <label class="row">Glass panels <input id="set-glass" type="checkbox" /></label>

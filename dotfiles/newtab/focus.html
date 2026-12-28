@@ -3,13 +3,18 @@
 <html lang="en">
 <meta charset="utf-8" />
 <title>Focus mode</title>
+<script src="photo.js"></script>
 <style>
   @font-face {
     font-family: 'Departure Mono';
     src: url('DepartureMono-Regular.woff2') format('woff2');
   }
   body { margin: 0; min-height: 100vh; box-sizing: border-box; padding: 32px; display: grid; place-content: center; gap: 24px;
-    background: #162325; color: #fff; font: 18px/1.5 monospace; }
+    color: #fff; font: 18px/1.5 monospace; }
+  :root { background: #162325 center / cover fixed; }
+  :root[data-photo] #swirl { display: none; }
+  button { position: fixed; right: 20px; bottom: 20px; padding: 6px 12px; border: 0; border-radius: 10px; background: rgb(14 17 35 / 80%); color: #b3c2c4; font: 14px monospace; cursor: pointer; }
+  button:hover, button:focus-visible { color: #fda200; }
   canvas { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; }
   main, article { border-radius: 20px; background: rgb(14 17 35 / 80%); }
   main { padding: 24px 48px; text-align: center; }
@@ -30,13 +35,16 @@
   <p id="cheer">Back to work!</p>
   <small><kbd>Mod + f</kbd> turns focus mode off and brings your pages back</small>
 </main>
-<section id="notes" aria-label="Notes"></section>
+<section id="notes" aria-label="Tasks and notes"></section>
+<button id="photo" type="button"></button>
 <script src="swirl.js"></script>
 <script>
   // follows "Animate swirl" in the new tab settings
   const settings = JSON.parse(localStorage.getItem('newtab-settings')) || {};
   const $ = (selector) => document.querySelector(selector);
-  createSwirl($('#swirl'), () => settings.motion !== false).start();
+  if (!photo) createSwirl($('#swirl'), () => settings.motion !== false).start();
+  setupPhoto($('#photo')); // photo.js
+  $('#photo').textContent = $('#photo').title;
 
   // [from minute, message]
   const CHEERS = [
@@ -55,7 +63,7 @@
 
   let shown = '';
   async function update() {
-    const { since, notes } = await (await fetch('/focus.json')).json();
+    const { since, tasks = [], notes } = await (await fetch('/focus.json')).json();
     if (since) {
       const minutes = Math.max(0, Math.floor((Date.now() / 1000 - since) / 60));
       $('#label').hidden = false;
@@ -63,8 +71,14 @@
       $('#cheer').textContent = cheer(minutes);
       document.title = `Focus · ${duration(minutes)}`;
     }
-    if (shown === (shown = JSON.stringify(notes))) return; // unchanged: keep the scroll position
-    $('#notes').replaceChildren(...notes.map(({ name, text }) => {
+    const cards = [...notes];
+    if (tasks.length) {
+      const marks = { doing: '▶', todo: '☐', done: '✓' };
+      const done = tasks.filter(({ state }) => state === 'done').length;
+      cards.unshift({ name: `Tasks ${done}/${tasks.length}`, text: tasks.map(({ state, name }) => `${marks[state]} ${name}`).join('\n') });
+    }
+    if (shown === (shown = JSON.stringify(cards))) return; // unchanged: keep the scroll position
+    $('#notes').replaceChildren(...cards.map(({ name, text }) => {
       const card = document.createElement('article');
       card.tabIndex = 0; // scrollable with the keyboard
       card.append(document.createElement('h2'), document.createElement('pre'));

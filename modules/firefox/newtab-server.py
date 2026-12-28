@@ -17,6 +17,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 PORT = int(os.environ.get("NEWTAB_PORT", "8918"))
 DIRECTORY = os.environ.get("NEWTAB_DIR", os.path.expanduser("~/.config/newtab"))
 FOCUS_FLAG = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "focus-mode")  # set by focus-mode (Mod+f)
+TASKS = os.path.expanduser("~/.cache/pomodoro-tasks")  # pomodoro-task (Mod+t): "state<TAB>name<TAB>pomodoros" lines
 NOTES = os.path.expanduser("~/notes")  # sticky-note (Mod+n)
 THEME_CSS = os.path.expanduser("~/.config/theme/newtab.css")
 UA = "newtab-feed/1.0 (personal start page)"
@@ -175,7 +176,13 @@ def feeds():
 
 
 def focus():
-    """When focus mode was turned on (null: off) and the sticky notes, last edited first."""
+    """When focus mode was turned on (null: off), the tasks (doing, todo, done) and the sticky notes, last edited first."""
+    tasks = []
+    if os.path.exists(TASKS):
+        with open(TASKS, encoding="utf-8", errors="replace") as file:
+            rows = [line.rstrip("\n").split("\t") for line in file]
+        tasks = [{"state": row[0], "name": row[1]} for row in rows if len(row) > 1 and row[0] in ("doing", "todo", "done")]
+        tasks.sort(key=lambda task: ("doing", "todo", "done").index(task["state"]))
     notes = []
     for name in os.listdir(NOTES) if os.path.isdir(NOTES) else []:
         path = os.path.join(NOTES, name)
@@ -184,7 +191,7 @@ def focus():
                 notes.append({"name": name[:-3], "text": file.read().strip(), "ts": os.path.getmtime(path)})
     notes.sort(key=lambda note: note["ts"], reverse=True)
     since = os.path.getmtime(FOCUS_FLAG) if os.path.exists(FOCUS_FLAG) else None
-    return {"since": since, "notes": [note for note in notes if note["text"]]}
+    return {"since": since, "tasks": tasks, "notes": [note for note in notes if note["text"]]}
 
 
 class Handler(SimpleHTTPRequestHandler):
